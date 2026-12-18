@@ -9,6 +9,16 @@
   const STORAGE_KEY_ARTWORKS = 'pyart_custom_artworks_v2';
   const STORAGE_KEY_THEME = 'pyart_dkt_theme_v1';
   const STORAGE_KEY_CRT = 'pyart_crt_enabled_v1';
+  const STORAGE_KEY_DENSITY = 'pyart_grid_density_v1';
+
+  const CURATED_COLLECTIONS = [
+    { id: 'ALL', label: 'TODAS', tags: null },
+    { id: 'TERROR', label: 'DARK TERROR', tags: ['#terror'] },
+    { id: 'GOTHIC', label: 'GOTHIC & KNIGHTS', tags: ['#gothic', '#dark', '#knight'] },
+    { id: 'COZY', label: 'NAVIDAD & COZY', tags: ['#winter', '#christmas', '#cozy'] },
+    { id: 'VOXEL', label: 'VOXEL', tags: ['#voxel'] },
+    { id: 'CAT', label: 'GATITOS', tags: ['#cat'] },
+  ];
 
   const GRID_W = 180;
   const GRID_H = 215;
@@ -22,12 +32,98 @@
 
   // ==================== PARTITURAS PROCEDURALES ====================
   const NOTE_FREQS = {
-    C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, B2: 123.47,
-    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, 'A#3': 233.08, B3: 246.94,
-    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, 'F#4': 369.99, G4: 392.00, 'G#4': 415.30, A4: 440.00, 'A#4': 466.16, B4: 493.88,
-    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, 'F#5': 739.99, G5: 783.99, A5: 880.00, 'A#5': 932.33, B5: 987.77,
+    C2: 65.41, D2: 73.42, 'D#2': 77.78, E2: 82.41, F2: 87.31, G2: 98.00, 'G#2': 103.83, A2: 110.00, 'A#2': 116.54, B2: 123.47,
+    C3: 130.81, D3: 146.83, 'D#3': 155.56, E3: 164.81, F3: 174.61, G3: 196.00, 'G#3': 207.65, A3: 220.00, 'A#3': 233.08, B3: 246.94,
+    C4: 261.63, 'C#4': 277.18, D4: 293.66, 'D#4': 311.13, E4: 329.63, F4: 349.23, 'F#4': 369.99, G4: 392.00, 'G#4': 415.30, A4: 440.00, 'A#4': 466.16, B4: 493.88,
+    C5: 523.25, 'C#5': 554.37, D5: 587.33, 'D#5': 622.25, E5: 659.25, F5: 698.46, 'F#5': 739.99, G5: 783.99, 'G#5': 830.61, A5: 880.00, 'A#5': 932.33, B5: 987.77,
     C6: 1046.50, D6: 1174.66, E6: 1318.51,
   };
+
+  // Partituras Dark Terror
+  const SCORE_TERROR_ABYSS = [
+    ['D4', 'D2', 1.25], ['D#4', 'C#2', 0.85], ['G#4', 'D2', 1.15],
+    ['G4', 'C2', 0.95], ['C#5', 'C#2', 1.10], ['D5', 'D2', 1.35],
+    ['G#4', 'D2', 1.05], ['D#4', 'C#2', 0.90], ['D4', 'D2', 1.55],
+  ];
+
+  const SCORE_SUSURRO_ESPECTRAL = [
+    ['G5', 'G2', 0.66], ['D#5', null, 0.44], ['D5', null, 0.44],
+    ['C#5', 'C#3', 0.66], ['G#4', null, 0.44], ['G4', null, 0.52],
+    ['F#5', 'F#3', 0.68], ['D5', null, 0.44], ['A#4', null, 0.44],
+    ['G#4', 'G#2', 0.72], ['G4', 'G2', 1.15],
+    ['D#5', 'G#2', 0.62], ['D5', null, 0.44], ['C#5', 'C#3', 0.66],
+    ['G5', 'G2', 0.92], ['F#5', null, 0.48], ['G4', 'G2', 1.35],
+  ];
+
+  // Partituras Batch 3 (Dark Fantasy & Cozy Pixel)
+  const SCORE_ELEGIA = [
+    ['E4', 'E2', 0.78], ['D4', null, 0.46], ['C4', 'C3', 0.78], ['B3', 'B2', 0.92],
+    ['G4', 'G2', 0.72], ['F#4', null, 0.46], ['E4', 'E2', 0.92], ['D4', 'D3', 0.72], ['C4', 'C3', 0.78],
+    ['A3', 'A2', 0.85], ['B3', 'B2', 0.96], ['E4', 'E2', 0.68], ['F#4', null, 0.44], ['G4', null, 0.68],
+    ['A4', 'A2', 0.78], ['G4', null, 0.44], ['F#4', 'D3', 0.78], ['E4', 'E2', 1.38],
+  ];
+
+  const SCORE_HOGAR = [
+    ['C5', 'F3', 0.56], ['D5', null, 0.28], ['C5', null, 0.48], ['A4', null, 0.92],
+    ['C5', 'F3', 0.56], ['D5', null, 0.28], ['C5', null, 0.48], ['A4', null, 0.92],
+    ['F5', 'A#3', 0.78], ['F5', null, 0.44], ['D5', null, 0.92],
+    ['E5', 'C4', 0.78], ['E5', null, 0.44], ['C5', null, 0.92],
+    ['D5', 'A#3', 0.62], ['D5', null, 0.42], ['F5', null, 0.52], ['E5', null, 0.30], ['D5', null, 0.42],
+    ['C5', 'F3', 0.58], ['D5', null, 0.28], ['C5', null, 0.46], ['A4', null, 0.96],
+    ['E5', 'C4', 0.64], ['C5', null, 0.42], ['A4', 'F3', 0.64], ['F4', 'F3', 1.25],
+  ];
+
+  const SCORE_VOXEL = [
+    ['B4', 'G3', 0.72], ['A4', null, 0.56], ['G4', 'C4', 0.88], ['D5', 'G3', 0.72],
+    ['B4', 'E4', 0.82], ['A4', 'D4', 0.68], ['G4', 'G3', 0.96],
+    ['E5', 'C4', 0.78], ['D5', 'G3', 0.68], ['C5', 'A3', 0.78], ['B4', 'G3', 0.84],
+    ['A4', 'D4', 0.96], ['G4', 'C4', 0.72], ['B4', null, 0.52], ['D5', 'G3', 0.84],
+    ['F#5', 'D4', 0.76], ['E5', 'C4', 0.76], ['D5', 'G3', 0.82], ['G4', 'G3', 1.38],
+  ];
+
+  const SCORE_ATARDECER = [
+    ['F#5', 'B2', 0.34], ['D5', null, 0.34], ['B4', null, 0.34], ['D5', null, 0.34],
+    ['E5', 'G3', 0.34], ['B4', null, 0.34], ['G4', null, 0.34], ['B4', null, 0.34],
+    ['D5', 'D3', 0.34], ['A4', null, 0.34], ['F#4', null, 0.34], ['A4', null, 0.34],
+    ['E5', 'A3', 0.34], ['C#5', null, 0.34], ['A4', null, 0.34], ['E5', null, 0.34],
+    ['F#5', 'B2', 0.56], ['E5', null, 0.34], ['D5', 'G3', 0.56],
+    ['C#5', 'A3', 0.56], ['B4', 'B2', 0.96],
+  ];
+
+  // Partituras Dark Gothic
+  const SCORE_REQUIEM = [
+    ['D4', 'D2', 0.85], ['C#4', 'A2', 0.42], ['D4', 'F3', 0.65],
+    ['A#3', 'A#2', 0.85], ['A3', 'A2', 0.95], ['F4', 'D2', 0.78], ['E4', null, 0.42], ['D4', 'A2', 0.78],
+    ['G4', 'G2', 0.88], ['F4', null, 0.45], ['E4', 'A2', 0.95], ['A4', 'D2', 0.92], ['G4', null, 0.44], ['F4', null, 0.44], ['E4', null, 0.44],
+    ['D4', 'D2', 1.25], ['A4', 'A2', 0.88], ['A#4', 'G2', 0.82], ['A4', null, 0.42], ['G4', null, 0.62],
+    ['F4', 'F2', 0.78], ['E4', 'A2', 0.85], ['D4', 'D2', 1.35],
+  ];
+
+  const SCORE_LLAMA_ESPECTRAL = [
+    ['E5', 'E2', 0.36], ['B4', 'B2', 0.36], ['C5', 'G3', 0.36], ['B4', null, 0.36],
+    ['F5', 'F2', 0.36], ['E5', null, 0.36], ['D5', 'A3', 0.36], ['C5', null, 0.36],
+    ['B4', 'E2', 0.54], ['G4', 'B2', 0.36], ['A4', null, 0.36], ['B4', 'E3', 0.54],
+    ['C5', 'A2', 0.36], ['B4', null, 0.36], ['A4', 'E3', 0.36], ['G4', null, 0.36],
+    ['F4', 'F2', 0.54], ['E4', 'E2', 0.54], ['B4', 'B2', 0.54],
+    ['E5', 'E2', 0.42], ['F5', null, 0.28], ['E5', null, 0.42], ['D5', 'G2', 0.42],
+    ['C5', 'A2', 0.42], ['B4', 'B2', 0.42], ['E5', 'E2', 1.05],
+  ];
+
+  const SCORE_CATEDRAL = [
+    ['C4', 'C2', 0.92], ['G4', 'G2', 0.56], ['F4', null, 0.44], ['D#4', 'D#3', 0.56],
+    ['D4', 'G2', 0.92], ['C4', 'C2', 0.96], ['G#4', 'G#2', 0.85], ['G4', null, 0.52], ['F4', 'F3', 0.68],
+    ['G4', 'G2', 1.05], ['C5', 'C2', 0.82], ['B4', null, 0.48], ['A#4', 'A#2', 0.72], ['G#4', 'G#2', 0.76],
+    ['G4', 'G2', 0.92], ['D#4', 'C2', 0.64], ['D4', null, 0.52], ['C4', 'C2', 1.45],
+  ];
+
+  const SCORE_NOCTURNO = [
+    ['E5', 'A2', 0.52], ['C5', 'E3', 0.52], ['B4', 'E3', 0.52], ['A4', null, 0.52],
+    ['C5', 'F3', 0.52], ['A4', null, 0.52], ['G4', 'G3', 0.52], ['E4', null, 0.52],
+    ['F5', 'F3', 0.52], ['E5', 'A2', 0.52], ['D5', 'G3', 0.52], ['C5', null, 0.52],
+    ['B4', 'E3', 1.04], ['E4', null, 0.52], ['G#4', 'G#3', 0.52],
+    ['A5', 'A2', 0.52], ['G5', null, 0.52], ['F5', 'F3', 0.52], ['E5', null, 0.52],
+    ['D5', 'G3', 0.52], ['C5', 'A2', 0.52], ['B4', 'E3', 0.52], ['A4', 'A2', 1.35],
+  ];
 
   // Campanas de Navidad (Jingle Bells)
   const SCORE_CAMPANAS = [
@@ -134,6 +230,16 @@
   ];
 
   const SCORES = {
+    terror_abismo: SCORE_TERROR_ABYSS,
+    susurro_espectral: SCORE_SUSURRO_ESPECTRAL,
+    elegia_caballero: SCORE_ELEGIA,
+    hogar_navidad: SCORE_HOGAR,
+    voxel_navidad: SCORE_VOXEL,
+    atardecer_pixel: SCORE_ATARDECER,
+    requiem_carmesi: SCORE_REQUIEM,
+    llama_espectral: SCORE_LLAMA_ESPECTRAL,
+    catedral_nocturna: SCORE_CATEDRAL,
+    nocturno_lunar: SCORE_NOCTURNO,
     dulce_navidad: SCORE_DULCE_NAVIDAD,
     campanas: SCORE_CAMPANAS,
     arbol: SCORE_ARBOL,
@@ -232,20 +338,24 @@
         const isChip = this.preset === 'arbol' || this.preset === 'chiptune';
         const isLofi = this.preset === 'manana_navidad' || this.preset === 'lofi';
         const isJazz = this.preset === 'jazz_navidad' || this.preset === 'gothic';
-        osc1.type = isLofi || isJazz ? 'triangle' : isChip ? 'square' : 'sine';
-        osc1.frequency.setValueAtTime(freq, now);
+        const isOrgan = this.preset === 'requiem_carmesi' || this.preset === 'catedral_nocturna';
+        const isTerror = this.preset === 'terror_abismo';
+        const isWhisper = this.preset === 'susurro_espectral';
+        const isHarpsi = this.preset === 'llama_espectral';
+        osc1.type = isTerror ? 'sawtooth' : isOrgan ? 'sawtooth' : isWhisper ? 'sine' : isHarpsi ? 'triangle' : isLofi || isJazz ? 'triangle' : isChip ? 'square' : 'sine';
+        osc1.frequency.setValueAtTime(isWhisper ? freq * 0.996 : freq, now);
 
         osc2.type = 'sine';
-        const overtone = isJazz ? 2.0 : 4.0;
+        const overtone = isTerror ? 2.13 : isWhisper ? 1.012 : isOrgan ? 2.0 : isHarpsi ? 3.0 : this.preset === 'catedral_nocturna' ? 2.76 : isJazz ? 2.0 : 4.0;
         osc2.frequency.setValueAtTime(freq * overtone, now);
 
         const g2 = this.ctx.createGain();
-        g2.gain.setValueAtTime(isJazz ? 0.12 : 0.18, now);
-        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        g2.gain.setValueAtTime(isTerror ? 0.28 : isWhisper ? 0.24 : isOrgan ? 0.22 : isJazz ? 0.12 : 0.18, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + (isTerror || isWhisper ? 1.3 : isOrgan ? 0.85 : 0.30));
 
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(isChip ? 0.12 : 0.34, now + 0.012);
-        env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(duration + 0.65, 1.1));
+        env.gain.linearRampToValueAtTime(isTerror ? 0.15 : isWhisper ? 0.26 : isOrgan ? 0.14 : isChip ? 0.12 : 0.34, now + (isTerror ? 0.08 : isOrgan ? 0.04 : 0.012));
+        env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(duration + (isTerror || isWhisper ? 1.3 : isOrgan ? 0.95 : 0.65), 1.1));
 
         osc1.connect(env);
         osc2.connect(g2);
@@ -286,7 +396,21 @@
       const sel = document.getElementById('musicTrackSelect');
       if (sel && sel.value !== this.preset) sel.value = this.preset;
 
-      if (this.preset === 'jazz_navidad' || state.runner.shaderId === 'caballero') {
+      if (
+        this.preset === 'jazz_navidad' ||
+        this.preset === 'catedral_nocturna' ||
+        this.preset === 'hogar_navidad' ||
+        this.preset === 'voxel_navidad' ||
+        state.runner.shaderId === 'caballero' ||
+        state.runner.shaderId === 'catedral_gothic' ||
+        state.runner.shaderId === 'gatito_chimenea' ||
+        state.runner.shaderId === 'cabana_voxel' ||
+        state.runner.shaderId === 'zorros_voxel' ||
+        state.runner.shaderId === 'caballero_llamas' ||
+        state.runner.shaderId === 'snoopy_navidad' ||
+        state.runner.shaderId === 'rey_ceniza' ||
+        state.runner.shaderId === 'soberano_umbral'
+      ) {
         this.startFireCrackle();
       } else {
         this.stopFireCrackle();
@@ -334,8 +458,11 @@
   // ==================== ESTADO GLOBAL ====================
   const state = {
     artworks: [],
+    filteredArtworks: [],
+    activeCollection: 'ALL',
     activeTag: 'ALL',
     searchQuery: '',
+    gridDensity: 'comfortable',
     theme: 'crimson',
     crtEnabled: true,
     imageCache: {},
@@ -485,8 +612,91 @@
 
     const cnt = document.getElementById('statArtworkCount');
     if (cnt) cnt.textContent = String(state.artworks.length);
+    applyGridDensity(localStorage.getItem(STORAGE_KEY_DENSITY) || 'comfortable', true);
+    renderCollectionBar();
     syncDynamicTags();
     renderGallery();
+  }
+
+  function applyGridDensity(mode, silent = false) {
+    const grid = document.getElementById('galleryGrid');
+    const lbl = document.getElementById('densityLabel');
+    state.gridDensity = mode === 'compact' ? 'compact' : 'comfortable';
+    if (grid) grid.classList.toggle('is-compact', state.gridDensity === 'compact');
+    if (lbl) lbl.textContent = state.gridDensity === 'compact' ? 'COMPACTA' : 'CÓMODA';
+    localStorage.setItem(STORAGE_KEY_DENSITY, state.gridDensity);
+    if (!silent) showToast(`Cuadrícula: modo ${state.gridDensity === 'compact' ? 'compacto' : 'cómodo'}`, 'cyan');
+  }
+
+  function toggleGridDensity() {
+    applyGridDensity(state.gridDensity === 'compact' ? 'comfortable' : 'compact');
+  }
+
+  function toggleTagDrawer(forceOpen) {
+    const wrap = document.getElementById('tagDrawerWrap');
+    const btn = document.getElementById('tagDrawerToggle');
+    const caret = document.getElementById('tagDrawerCaret');
+    if (!wrap) return;
+    const isHidden = wrap.classList.contains('hidden');
+    const open = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
+    wrap.classList.toggle('hidden', !open);
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (caret) caret.textContent = open ? '▴' : '▾';
+  }
+
+  function artworkMatchesCollection(art, colId) {
+    if (!colId || colId === 'ALL') return true;
+    const col = CURATED_COLLECTIONS.find((c) => c.id === colId);
+    if (!col || !col.tags) return true;
+    const tags = (art.tags || []).map((t) => t.toLowerCase());
+    return col.tags.some((t) => tags.includes(t));
+  }
+
+  function renderCollectionBar() {
+    const bar = document.getElementById('collectionBar');
+    if (!bar) return;
+    bar.innerHTML = CURATED_COLLECTIONS.map((col) => {
+      const count = state.artworks.filter((a) => artworkMatchesCollection(a, col.id)).length;
+      const active = state.activeCollection === col.id;
+      return `<button type="button" role="tab" aria-selected="${active}" data-col="${col.id}" class="collection-pill snap-start ${
+        active ? 'active' : ''
+      } px-3 py-1.5 min-h-[36px] text-[11px] font-silk uppercase">${col.label} <span class="text-[10px] opacity-70 ml-1">${count}</span></button>`;
+    }).join('');
+    bar.querySelectorAll('[data-col]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeCollection = btn.getAttribute('data-col') || 'ALL';
+        state.activeTag = 'ALL';
+        renderCollectionBar();
+        syncDynamicTags();
+        renderGallery();
+      });
+    });
+  }
+
+  function getFilteredArtworks() {
+    const q = state.searchQuery.trim().toLowerCase();
+    return state.artworks.filter((art) => {
+      if (!artworkMatchesCollection(art, state.activeCollection)) return false;
+      const tags = (art.tags || []).map((t) => t.toLowerCase());
+      if (state.activeTag !== 'ALL' && !tags.includes(state.activeTag.toLowerCase())) return false;
+      if (!q) return true;
+      return `${art.title} ${art.description} ${tags.join(' ')}`.toLowerCase().includes(q);
+    });
+  }
+
+  function openRandomArtwork() {
+    const pool = state.filteredArtworks.length ? state.filteredArtworks : state.artworks;
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    openRunner(pick.id, 'terminal');
+  }
+
+  function navigateRunner(delta) {
+    const pool = state.filteredArtworks.length ? state.filteredArtworks : state.artworks;
+    if (!pool.length || !state.runner.activeArtwork) return;
+    const idx = pool.findIndex((a) => a.id === state.runner.activeArtwork.id);
+    const nextIdx = idx === -1 ? 0 : (idx + delta + pool.length) % pool.length;
+    openRunner(pool[nextIdx].id, 'terminal');
   }
 
   function syncDynamicTags() {
@@ -525,10 +735,12 @@
   }
 
   function resetFilters() {
+    state.activeCollection = 'ALL';
     state.activeTag = 'ALL';
     state.searchQuery = '';
     const inp = document.getElementById('searchInput');
     if (inp) inp.value = '';
+    renderCollectionBar();
     syncDynamicTags();
     renderGallery();
   }
@@ -536,15 +748,14 @@
   function renderGallery() {
     const grid = document.getElementById('galleryGrid');
     const empty = document.getElementById('emptyState');
+    const countEl = document.getElementById('galleryResultCount');
     if (!grid) return;
 
-    const q = state.searchQuery.trim().toLowerCase();
-    const list = state.artworks.filter((art) => {
-      const tags = (art.tags || []).map((t) => t.toLowerCase());
-      if (state.activeTag !== 'ALL' && !tags.includes(state.activeTag.toLowerCase())) return false;
-      if (!q) return true;
-      return `${art.title} ${art.description} ${tags.join(' ')}`.toLowerCase().includes(q);
-    });
+    const list = getFilteredArtworks();
+    state.filteredArtworks = list;
+    if (countEl) {
+      countEl.textContent = `Mostrando ${list.length} de ${state.artworks.length} obras`;
+    }
 
     if (!list.length) {
       grid.innerHTML = '';
@@ -556,6 +767,16 @@
     grid.innerHTML = list
       .map((art) => {
         const musicLabels = {
+          terror_abismo: '♪ TERROR ABISMO',
+          susurro_espectral: '♪ SUSURRO ESPECTRAL',
+          elegia_caballero: '♪ ELEGÍA CABALLERO',
+          hogar_navidad: '♪ HOGAR NAVIDAD',
+          voxel_navidad: '♪ VOXEL NAVIDEÑO',
+          atardecer_pixel: '♪ ATARDECER PIXEL',
+          requiem_carmesi: '♪ RÉQUIEM CARMESÍ',
+          llama_espectral: '♪ LLAMA ESPECTRAL',
+          catedral_nocturna: '♪ CATEDRAL NOCTURNA',
+          nocturno_lunar: '♪ NOCTURNO LUNAR',
           dulce_navidad: '♪ DULCE NAVIDAD',
           campanas: '♪ CAMPANAS',
           arbol: '♪ ÁRBOL NAVIDAD',
@@ -571,7 +792,7 @@
         const previewBlock = art.thumbnail
           ? `<img src="${escapeHtml(art.thumbnail)}" alt="${escapeHtml(
               art.title
-            )}" class="pixelated w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" />`
+            )}" loading="lazy" decoding="async" class="pixelated w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" />`
           : `<pre class="font-mono-code text-[10px] leading-tight text-amber-200 p-3">${escapeHtml(
               (art.preview || []).join('\n')
             )}</pre>`;
@@ -913,6 +1134,103 @@
         { x: 38, y: 201, color: '#38bdf8', group: 2 },
         { x: 48, y: 209, color: '#f97316', group: 3 },
       ];
+    } else if (shaderId === 'rey_esqueleto') {
+      for (let i = 0; i < 72; i++) {
+        r.embers.push({
+          x: Math.random() * GRID_W,
+          y: Math.random() * GRID_H,
+          vy: 6 + Math.random() * 11,
+          phase: Math.random() * Math.PI * 2,
+          warm: Math.random() > 0.35,
+        });
+      }
+    } else if (shaderId === 'lich_espectral') {
+      for (let i = 0; i < 46; i++) {
+        r.stars.push({ x: 2 + Math.random() * (GRID_W - 4), y: 2 + Math.random() * 54, phase: Math.random() * Math.PI * 2 });
+      }
+      for (let i = 0; i < 84; i++) {
+        r.embers.push({
+          age: Math.random(),
+          spd: 0.25 + Math.random() * 0.42,
+          srcStaff: Math.random() < 0.42,
+          off: -14 + Math.random() * 32,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    } else if (shaderId === 'catedral_gothic') {
+      for (let i = 0; i < 36; i++) {
+        r.embers.push({
+          age: Math.random(),
+          spd: 0.45 + Math.random() * 0.5,
+          off: -5.5 + Math.random() * 11,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+      r.bats = [
+        { x: 20, y: 34, vx: 15, amp: 3.5, ph: 0.2 },
+        { x: 92, y: 19, vx: 11.5, amp: 2.4, ph: 1.7 },
+        { x: 146, y: 46, vx: -13, amp: 3.0, ph: 3.1 },
+        { x: 58, y: 66, vx: 10, amp: 2.0, ph: 4.5 },
+        { x: 168, y: 28, vx: -14.5, amp: 3.2, ph: 2.2 },
+      ];
+    } else if (
+      shaderId === 'rey_ceniza' || shaderId === 'soberano_umbral' || shaderId === 'usurpador_corona' ||
+      shaderId === 'castillo_abismo' || shaderId === 'juramento_espectral' || shaderId === 'rosa_guantelete' ||
+      shaderId === 'espinas_rosas' || shaderId === 'reposo_amapolas'
+    ) {
+      const cnt = { rey_ceniza: 74, soberano_umbral: 68, usurpador_corona: 78, castillo_abismo: 82, juramento_espectral: 68, rosa_guantelete: 48, espinas_rosas: 44, reposo_amapolas: 72 }[shaderId];
+      const xlo = shaderId === 'rey_ceniza' ? 30 : 0;
+      const xw = shaderId === 'rey_ceniza' ? 120 : GRID_W;
+      for (let i = 0; i < cnt; i++) {
+        r.embers.push({ x: xlo + Math.random() * xw, y: Math.random() * GRID_H, vy: 6 + Math.random() * 10, ph: Math.random() * Math.PI * 2 });
+      }
+    } else if (shaderId === 'aldea_voxel') {
+      r.bulbs = [[118, 60, '#ff5656'], [127, 68, '#70e8ff'], [113, 76, '#ffe05c'], [132, 82, '#ff8048'], [108, 92, '#76f498'], [124, 96, '#ffe05c'], [138, 102, '#70e8ff'], [104, 112, '#ff5656'], [120, 118, '#ffba52'], [142, 122, '#76f498']].map(([x, y, color], i) => ({ x, y, color, group: i }));
+      for (let i = 0; i < 90; i++) r.snow.push({ x: Math.random() * GRID_W, y: 17 + Math.random() * 180, vy: 8 + Math.random() * 11, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'zorros_voxel') {
+      for (let i = 0; i < 88; i++) r.snow.push({ x: Math.random() * GRID_W, y: Math.random() * GRID_H, vy: 7 + Math.random() * 10, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'gatitos_voxel') {
+      r.bulbs = [[122, 92, '#ffe070'], [164, 78, '#ffba52'], [170, 92, '#ff5858'], [174, 134, '#ff7070']].map(([x, y, color], i) => ({ x, y, color, group: i }));
+      for (let i = 0; i < 56; i++) r.snow.push({ x: Math.random() * 58, y: Math.random() * 165, vy: 7 + Math.random() * 10, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'caballero_ciudadela') {
+      for (let i = 0; i < 96; i++) r.snow.push({ x: Math.random() * GRID_W, y: Math.random() * GRID_H, vx: -5.5 + Math.random() * 3, vy: 9 + Math.random() * 11, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'caballero_azul') {
+      for (let i = 0; i < 88; i++) r.snow.push({ x: Math.random() * GRID_W, y: Math.random() * GRID_H, vy: 8 + Math.random() * 11, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'caballero_llamas') {
+      for (let i = 0; i < 96; i++) r.embers.push({ x: Math.random() * GRID_W, y: 17 + Math.random() * 180, vy: 8 + Math.random() * 14, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'caballero_nocturno') {
+      for (let i = 0; i < 64; i++) r.sparkles.push({ x: Math.random() * GRID_W, y: 17 + Math.random() * 180, vy: 4 + Math.random() * 8, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'snoopy_navidad') {
+      r.bulbs = [[114, 88, '#ff4c4c'], [120, 104, '#ffdc5c'], [102, 114, '#ff4c4c'], [126, 124, '#ffba48'], [98, 134, '#ff4c4c'], [132, 148, '#ffdc5c'], [110, 154, '#ff4c4c'], [144, 168, '#ffba48']].map(([x, y, color], i) => ({ x, y, color, group: i }));
+      for (let i = 0; i < 62; i++) r.snow.push({ x: 9 + Math.random() * 67, y: 20 + Math.random() * 100, vy: 6 + Math.random() * 9, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'caballero_caido') {
+      for (let i = 0; i < 76; i++) {
+        r.embers.push({ x: Math.random() * GRID_W, y: 18 + Math.random() * 178, vx: 6 + Math.random() * 9, vy: -7 + Math.random() * 10, ph: Math.random() * Math.PI * 2, light: Math.random() > 0.38 });
+      }
+    } else if (shaderId === 'gatito_chimenea') {
+      r.bulbs = [[37, 65], [44, 66], [55, 67], [66, 68], [79, 68], [92, 66], [106, 63], [138, 69], [153, 72], [165, 67]].map(([x, y], i) => ({ x, y, group: i }));
+      for (let i = 0; i < 72; i++) r.snow.push({ x: 31 + Math.random() * 77, y: 58 + Math.random() * 58, vy: 6 + Math.random() * 8, ph: Math.random() * Math.PI * 2 });
+      for (let i = 0; i < 24; i++) r.embers.push({ age: Math.random(), off: -10 + Math.random() * 20 });
+    } else if (shaderId === 'cabana_voxel') {
+      r.bulbs = [[12, 74, 30], [86, 86, 26], [137, 68, 32], [77, 113, 28], [84, 158, 36]].map(([x, y, rad], i) => ({ x, y, rad, group: i }));
+      for (let i = 0; i < 58; i++) r.snow.push({ x: 22 + Math.random() * 56, y: 66 + Math.random() * 52, vy: 5 + Math.random() * 7, ph: Math.random() * Math.PI * 2 });
+      for (let i = 0; i < 28; i++) r.sparkles.push({ x: 82 + Math.random() * 38, y: 82 + Math.random() * 54, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'atardecer_carmesi') {
+      r.bulbs = [
+        [20, 102, '#ff4c56'], [28, 104, '#ffe05c'], [17, 111, '#62f08a'], [25, 113, '#ff8a48'], [31, 115, '#ff4c56'],
+        [14, 121, '#ffe05c'], [22, 122, '#62f08a'], [32, 124, '#ffc656'], [18, 130, '#ff943e'], [29, 131, '#ff4c56'],
+      ].map(([x, y, color], i) => ({ x, y, color, group: i }));
+      for (let i = 0; i < 76; i++) r.snow.push({ x: Math.random() * GRID_W, y: 40 + Math.random() * 134, vy: 6 + Math.random() * 10, plus: Math.random() < 0.25, ph: Math.random() * Math.PI * 2 });
+    } else if (shaderId === 'gato_luna') {
+      for (let i = 0; i < 48; i++) {
+        r.sparkles.push({
+          x: 4 + Math.random() * (GRID_W - 8),
+          y: 4 + Math.random() * 144,
+          vx: -3 + Math.random() * 6,
+          phase: Math.random() * Math.PI * 2,
+          warm: Math.random() < 0.55,
+        });
+      }
     } else {
       // Partículas personalizadas
       for (let i = 0; i < 68; i++) {
@@ -1326,6 +1644,312 @@
 
       const fnames = ['scene.render(t)', 'draw_fairy_lights(step, pulse)', 'pulse_spring_star(pulse)', 'blink_amber_eyes(t)'];
       updateStatusLabels(`* ${litCount}/${state.runner.bulbs.length} luces | Dulce Navidad`, fnames[Math.floor(t / 2) % fnames.length]);
+    } else if (sid === 'rey_esqueleto') {
+      const breath = 0.72 + 0.28 * Math.sin(t * 1.45);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const hg = ctx.createRadialGradient(101 * SCALE, 47 * SCALE, 40 * SCALE, 101 * SCALE, 47 * SCALE, 56 * SCALE);
+      hg.addColorStop(0, 'rgba(255,148,74,0)');
+      hg.addColorStop(0.5, `rgba(255, 138, 72, ${0.14 * breath + 0.24 * pulse})`);
+      hg.addColorStop(1, 'rgba(180,32,42,0)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, W, 120 * SCALE);
+      const eg = ctx.createRadialGradient(91 * SCALE, 78 * SCALE, 2, 91 * SCALE, 78 * SCALE, 24);
+      eg.addColorStop(0, `rgba(255, 58, 62, ${0.12 + 0.34 * pulse})`);
+      eg.addColorStop(1, 'rgba(255, 32, 32, 0)');
+      ctx.fillStyle = eg;
+      ctx.fillRect(75 * SCALE, 62 * SCALE, 32 * SCALE, 32 * SCALE);
+      ctx.restore();
+
+      state.runner.embers.forEach((e) => {
+        if (state.runner.isPlaying) {
+          e.y = (e.y - e.vy * dt + GRID_H) % GRID_H;
+          e.x = (e.x + Math.sin(t * 1.9 + e.phase) * 5.2 * dt + GRID_W) % GRID_W;
+        }
+        const a = (0.3 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + e.phase))) * (0.75 + 0.25 * pulse);
+        setLogicalPixel(ctx, e.x, e.y, e.warm ? '#ffce78' : '#e0383e', a);
+      });
+      updateStatusLabels(`✦ ${state.runner.embers.length} brasas | halo carmesí`, 'pulse_crimson_halo()');
+    } else if (sid === 'lich_espectral') {
+      const flick = 0.72 + 0.16 * Math.sin(t * 6.8) + 0.12 * Math.sin(t * 14.3);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      [[21, 52, 112, '120, 210, 255'], [134, 53, 148, '72, 232, 255']].forEach(([cx, cy, rad, rgb]) => {
+        const g = ctx.createRadialGradient(cx * SCALE, cy * SCALE, 4, cx * SCALE, cy * SCALE, rad);
+        g.addColorStop(0, `rgba(${rgb}, ${0.18 * flick + 0.26 * pulse})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx * SCALE - rad, cy * SCALE - rad, rad * 2, rad * 2);
+      });
+      ctx.restore();
+
+      state.runner.stars.forEach((s) => {
+        const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.8 + s.phase));
+        if (tw > 0.5) setLogicalPixel(ctx, s.x, s.y, '#d2ecff', tw * 0.85);
+      });
+      state.runner.embers.forEach((e) => {
+        if (state.runner.isPlaying) e.age = (e.age + e.spd * dt) % 1;
+        const px = e.srcStaff
+          ? 21 + e.off * 0.35 + Math.sin(t * 4.0 + e.phase) * 3.2
+          : 134 + e.off * 1.1 + e.age * 22 + Math.sin(t * 3.6 + e.phase) * 4.0;
+        const py = (e.srcStaff ? 58 : 63) - e.age * 46;
+        const a = Math.sin(e.age * Math.PI) * (0.65 + 0.35 * pulse);
+        setLogicalPixel(ctx, px, py, e.age < 0.35 ? '#e8faff' : '#96f4ff', a);
+      });
+      updateStatusLabels(`✦ ${state.runner.embers.length} chispas | llama cian`, 'animate_spectral_flame()');
+    } else if (sid === 'catedral_gothic') {
+      const flick = 0.72 + 0.16 * Math.sin(t * 7.8) + 0.12 * Math.sin(t * 17.5);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const mg = ctx.createRadialGradient(116 * SCALE, 21 * SCALE, 6, 116 * SCALE, 21 * SCALE, 155);
+      mg.addColorStop(0, `rgba(224, 214, 182, ${0.10 + 0.14 * pulse})`);
+      mg.addColorStop(1, 'rgba(224,214,182,0)');
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, W, 180 * SCALE);
+
+      const tg = ctx.createRadialGradient(48 * SCALE, 188 * SCALE, 4, 48 * SCALE, 188 * SCALE, 108);
+      tg.addColorStop(0, `rgba(255, 224, 128, ${0.24 * flick + 0.22 * pulse})`);
+      tg.addColorStop(0.5, `rgba(255, 138, 48, ${0.14 * flick + 0.16 * pulse})`);
+      tg.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(48 * SCALE - 108, 188 * SCALE - 108, 216, 216);
+      ctx.restore();
+
+      (state.runner.bats || []).forEach((b) => {
+        if (state.runner.isPlaying) b.x = (b.x + b.vx * dt + GRID_W) % GRID_W;
+        const by = Math.floor(b.y + Math.sin(t * 2.1 + b.ph) * b.amp);
+        const w = Math.sin(t * 12 + b.ph) > 0 ? 1 : -1;
+        [[0, 0], [-1, 0], [1, 0], [-2, w], [2, w], [-3, w], [3, w]].forEach(([dx, dy]) =>
+          setLogicalPixel(ctx, b.x + dx, by + dy, '#141218', 0.88)
+        );
+      });
+      state.runner.embers.forEach((e) => {
+        if (state.runner.isPlaying) e.age = (e.age + e.spd * dt) % 1;
+        const px = 48 + e.off * (0.5 + 0.9 * e.age) + Math.sin(t * 5.2 + e.phase) * 2.4;
+        const py = 188 - e.age * 42;
+        setLogicalPixel(ctx, px, py, e.age < 0.38 ? '#ffe080' : '#ff7c30', Math.sin(e.age * Math.PI) * 0.9);
+      });
+      updateStatusLabels(`✦ ${state.runner.embers.length} chispas | 5 murciélagos`, 'flicker_cathedral_torch()');
+    } else if (
+      sid === 'rey_ceniza' || sid === 'soberano_umbral' || sid === 'usurpador_corona' ||
+      sid === 'castillo_abismo' || sid === 'juramento_espectral' || sid === 'rosa_guantelete' ||
+      sid === 'espinas_rosas' || sid === 'reposo_amapolas'
+    ) {
+      const cfg = {
+        rey_ceniza: { halos: [[86, 192, 180, '255,86,36', 0.28], [88, 32, 92, '226,162,82', 0.16]], xlo: 30, xw: 120, col: '#ff7230', dir: -1, label: 'ceniza', fn: 'rise_ashen_embers()' },
+        soberano_umbral: { halos: [[68, 42, 220, '255,36,42', 0.26], [92, 112, 160, '212,24,34', 0.18]], xlo: 0, xw: GRID_W, col: '#ff3e3e', dir: -1, label: 'umbral', fn: 'bleed_crimson_gate()' },
+        usurpador_corona: { halos: [[82, 32, 150, '238,242,250', 0.20], [104, 88, 128, '200,206,216', 0.12]], xlo: 0, xw: GRID_W, col: '#dadee4', dir: 1, label: 'corona', fn: 'thunder_crown_flash()' },
+        castillo_abismo: { halos: [[88, 76, 170, '212,218,232', 0.16], [96, 182, 140, '186,194,212', 0.12]], xlo: 0, xw: GRID_W, col: '#e8ecf4', dir: -1, label: 'abismo', fn: 'pulse_abyss_spire()' },
+        juramento_espectral: { halos: [[68, 92, 195, '242,222,182', 0.22], [88, 122, 100, '255,238,204', 0.16]], xlo: 0, xw: GRID_W, col: '#f6e6c0', dir: -1, label: 'espectro', fn: 'glow_ghost_maiden()' },
+        rosa_guantelete: { halos: [[88, 42, 130, '226,228,232', 0.16], [105, 92, 48, '255,255,255', 0.28], [50, 204, 48, '255,255,255', 0.24]], xlo: 0, xw: GRID_W, col: '#e0e2e8', dir: 1, label: 'rosa', fn: 'glint_iron_gauntlet()' },
+        espinas_rosas: { halos: [[18, 56, 110, '226,48,62', 0.20], [102, 42, 95, '226,48,62', 0.18], [168, 74, 100, '226,48,62', 0.18]], xlo: 0, xw: GRID_W, col: '#ce2436', dir: 1, label: 'espinas', fn: 'pulse_blood_roses()' },
+        reposo_amapolas: { halos: [[106, 64, 136, '255,178,76', 0.24], [146, 48, 124, '238,114,62', 0.14]], xlo: 0, xw: GRID_W, col: '#ec3e30', dir: 1, label: 'amapola', fn: 'glow_blood_sunset()' },
+      }[sid];
+      const flick = 0.68 + 0.18 * Math.sin(t * 4.2) + 0.14 * Math.sin(t * 11.4);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      cfg.halos.forEach(([cx, cy, rad, rgb, str]) => {
+        const g = ctx.createRadialGradient(cx * SCALE, cy * SCALE, 4, cx * SCALE, cy * SCALE, rad);
+        g.addColorStop(0, `rgba(${rgb}, ${str * (0.48 * flick + 0.78 * pulse)})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx * SCALE - rad, cy * SCALE - rad, rad * 2, rad * 2);
+      });
+      ctx.restore();
+      state.runner.embers.forEach((p) => {
+        if (state.runner.isPlaying) {
+          p.y = (p.y + cfg.dir * p.vy * dt + GRID_H) % GRID_H;
+          p.x = cfg.xlo + ((p.x - cfg.xlo + Math.sin(t * 1.5 + p.ph) * 3.8 * dt + cfg.xw) % cfg.xw);
+        }
+        setLogicalPixel(ctx, p.x, p.y, cfg.col, (0.3 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.4 + p.ph))) * (0.7 + 0.3 * pulse));
+      });
+      updateStatusLabels(`* ${state.runner.embers.length} partículas | ${cfg.label}`, cfg.fn);
+    } else if (
+      sid === 'aldea_voxel' || sid === 'zorros_voxel' || sid === 'gatitos_voxel' ||
+      sid === 'caballero_ciudadela' || sid === 'caballero_azul' || sid === 'caballero_llamas' ||
+      sid === 'caballero_nocturno' || sid === 'snoopy_navidad'
+    ) {
+      const cfg = {
+        aldea_voxel: { halos: [[123, 34, 88, '255,226,112', 0.34], [48, 154, 72, '255,182,86', 0.24]], y0: 17, y1: 197, pcol: '#ecf4ff', label: 'aldea voxel', fn: 'pulse_voxel_tree()' },
+        zorros_voxel: { halos: [[85, 168, 140, '255,162,62', 0.32], [150, 50, 88, '255,186,86', 0.26]], y0: 0, y1: 215, pcol: '#eef6ff', label: 'fogata', fn: 'warm_fox_campfire()' },
+        gatitos_voxel: { halos: [[48, 61, 96, '255,190,92', 0.28], [153, 108, 80, '255,212,128', 0.26]], y0: 0, y1: 215, pcol: '#eef4ff', label: 'gatitos', fn: 'glow_porch_lantern()' },
+        caballero_ciudadela: { halos: [[64, 72, 88, '214,226,246', 0.14], [156, 98, 130, '186,212,244', 0.12]], y0: 0, y1: 215, pcol: '#e8f2ff', label: 'viento', fn: 'mountain_snow_wind()' },
+        caballero_azul: { halos: [[38, 128, 104, '96,206,255', 0.20], [118, 172, 56, '124,232,255', 0.20]], y0: 0, y1: 215, pcol: '#92e0ff', label: 'escarcha', fn: 'shimmer_frost_blade()' },
+        caballero_llamas: { halos: [[88, 102, 180, '255,98,42', 0.22], [132, 82, 140, '255,134,48', 0.18]], y0: 17, y1: 197, pcol: '#ff7630', label: 'llamas', fn: 'surge_crimson_flames()' },
+        caballero_nocturno: { halos: [[102, 92, 120, '82,196,255', 0.22], [108, 124, 104, '255,182,124', 0.14]], y0: 17, y1: 197, pcol: '#8ed6ff', label: 'luna', fn: 'glow_moonlit_armor()' },
+        snoopy_navidad: { halos: [[109, 62, 72, '255,224,96', 0.34], [174, 146, 110, '255,158,62', 0.24]], y0: 0, y1: 215, pcol: '#eef6ff', label: 'árbol', fn: 'shine_snoopy_star()' },
+      }[sid];
+      const flick = 0.72 + 0.16 * Math.sin(t * 6.8) + 0.12 * Math.sin(t * 14.9);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      cfg.halos.forEach(([cx, cy, rad, rgb, str]) => {
+        const g = ctx.createRadialGradient(cx * SCALE, cy * SCALE, 4, cx * SCALE, cy * SCALE, rad);
+        g.addColorStop(0, `rgba(${rgb}, ${str * (0.55 * flick + 0.7 * pulse)})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx * SCALE - rad, cy * SCALE - rad, rad * 2, rad * 2);
+      });
+      ctx.restore();
+      state.runner.bulbs.forEach((b) => {
+        const hit = b.group === stepIdx % Math.max(1, state.runner.bulbs.length) ? 0.35 : 0;
+        setLogicalPixel(ctx, b.x, b.y, b.color, Math.min(1, 0.38 + 0.32 * pulse + hit));
+      });
+      const list = state.runner.snow.length ? state.runner.snow : state.runner.embers.length ? state.runner.embers : state.runner.sparkles;
+      const rising = sid === 'caballero_llamas' || sid === 'caballero_nocturno';
+      list.forEach((p) => {
+        if (state.runner.isPlaying) {
+          p.y = cfg.y0 + ((p.y - cfg.y0 + (rising ? -1 : 1) * p.vy * dt + (cfg.y1 - cfg.y0)) % (cfg.y1 - cfg.y0));
+          const xlo = sid === 'snoopy_navidad' ? 9 : 0;
+          const xw = sid === 'snoopy_navidad' ? 67 : sid === 'gatitos_voxel' ? 58 : GRID_W;
+          p.x = xlo + ((p.x - xlo + ((p.vx || 0) + Math.sin(t * 1.6 + p.ph) * 2.6) * dt + xw) % xw);
+        }
+        setLogicalPixel(ctx, p.x, p.y, cfg.pcol, 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 3.8 + p.ph)));
+      });
+      if (sid === 'snoopy_navidad') {
+        for (let i = 0; i < 9; i++) {
+          const age = (t * 0.36 + i / 9) % 1;
+          setLogicalPixel(ctx, 26 + Math.sin(t * 2.5 + i * 1.3) * (1.5 + age * 2.5), 188 - age * 22, '#eaecf4', Math.sin(age * Math.PI) * 0.48);
+        }
+      }
+      updateStatusLabels(`* ${list.length} partículas | ${cfg.label}`, cfg.fn);
+    } else if (sid === 'caballero_caido') {
+      const breath = 0.65 + 0.35 * Math.sin(t * 1.2);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const hg = ctx.createRadialGradient(86 * SCALE, 58 * SCALE, 33 * SCALE, 86 * SCALE, 58 * SCALE, 40 * SCALE);
+      hg.addColorStop(0, 'rgba(232,228,242,0)');
+      hg.addColorStop(0.5, `rgba(232, 228, 242, ${0.14 * breath + 0.28 * pulse})`);
+      hg.addColorStop(1, 'rgba(232,228,242,0)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 17 * SCALE, W, 80 * SCALE);
+      ctx.restore();
+      state.runner.embers.forEach((e) => {
+        if (state.runner.isPlaying) {
+          e.x = (e.x + e.vx * dt + GRID_W) % GRID_W;
+          e.y = 18 + ((e.y - 18 + (e.vy + Math.sin(t * 1.8 + e.ph) * 3) * dt + 178) % 178);
+        }
+        setLogicalPixel(ctx, e.x, e.y, e.light ? '#e4e2e8' : '#3e3a42', 0.4 + 0.38 * (0.5 + 0.5 * Math.sin(t * 3.2 + e.ph)));
+      });
+      updateStatusLabels(`* ${state.runner.embers.length} cenizas | halo plateado`, 'pulse_fallen_halo()');
+    } else if (sid === 'gatito_chimenea') {
+      const flick = 0.72 + 0.16 * Math.sin(t * 7.2) + 0.12 * Math.sin(t * 15.6);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const fg = ctx.createRadialGradient(159 * SCALE, 125 * SCALE, 6, 159 * SCALE, 125 * SCALE, 125);
+      fg.addColorStop(0, `rgba(255, 168, 72, ${0.18 * flick + 0.2 * pulse})`);
+      fg.addColorStop(1, 'rgba(255,140,48,0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(105 * SCALE, 75 * SCALE, 75 * SCALE, 80 * SCALE);
+      state.runner.bulbs.forEach((b) => {
+        const hit = b.group === stepIdx % state.runner.bulbs.length ? 0.18 : 0;
+        const g = ctx.createRadialGradient(b.x * SCALE, b.y * SCALE, 1, b.x * SCALE, b.y * SCALE, 24);
+        g.addColorStop(0, `rgba(255, 206, 116, ${0.18 + 0.22 * pulse + hit})`);
+        g.addColorStop(1, 'rgba(255,190,80,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(b.x * SCALE - 24, b.y * SCALE - 24, 48, 48);
+      });
+      ctx.restore();
+      state.runner.snow.forEach((f) => {
+        if (state.runner.isPlaying) {
+          f.y = 58 + ((f.y - 58 + f.vy * dt) % 58);
+          f.x = 31 + ((f.x - 31 + (Math.sin(t * 1.3 + f.ph) * 3 - 2.2) * dt + 77) % 77);
+        }
+        if (f.x > 34 && f.x < 76 && f.y > 92 && f.y < 146) return;
+        setLogicalPixel(ctx, f.x, f.y, '#f0f6ff', 0.78);
+      });
+      state.runner.embers.forEach((e, i) => {
+        if (state.runner.isPlaying) e.age = (e.age + 0.55 * dt) % 1;
+        setLogicalPixel(ctx, 159 + e.off + Math.sin(t * 4.5 + i) * 2.2, 133 - e.age * 26, '#ffcc6c', Math.sin(e.age * Math.PI) * 0.85);
+      });
+      for (let i = 0; i < 8; i++) {
+        const age = (t * 0.35 + i / 8) % 1;
+        setLogicalPixel(ctx, 85 + Math.sin(t * 2.6 + i * 1.4) * (1.5 + age * 2.8) + age * 3.5, 138 - age * 22, '#e8eaf2', Math.sin(age * Math.PI) * 0.45);
+      }
+      updateStatusLabels(`* ${state.runner.snow.length + state.runner.embers.length} partículas | hogar`, 'warm_hearth_glow()');
+    } else if (sid === 'cabana_voxel') {
+      const flick = 0.72 + 0.16 * Math.sin(t * 6.5) + 0.12 * Math.sin(t * 14.2);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      [[100, 73, 56, '255,232,138'], [148, 136, 108, '255,154,58']].forEach(([cx, cy, rad, rgb]) => {
+        const g = ctx.createRadialGradient(cx * SCALE, cy * SCALE, 4, cx * SCALE, cy * SCALE, rad);
+        g.addColorStop(0, `rgba(${rgb}, ${0.18 * flick + 0.28 * pulse})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx * SCALE - rad, cy * SCALE - rad, rad * 2, rad * 2);
+      });
+      state.runner.bulbs.forEach((b) => {
+        const hit = b.group === stepIdx % state.runner.bulbs.length ? 0.18 : 0;
+        const g = ctx.createRadialGradient(b.x * SCALE, b.y * SCALE, 2, b.x * SCALE, b.y * SCALE, b.rad * 2.2);
+        g.addColorStop(0, `rgba(255, 198, 108, ${0.14 * flick + 0.18 * pulse + hit})`);
+        g.addColorStop(1, 'rgba(255,180,80,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(b.x * SCALE - b.rad * 2.2, b.y * SCALE - b.rad * 2.2, b.rad * 4.4, b.rad * 4.4);
+      });
+      ctx.restore();
+      state.runner.snow.forEach((f) => {
+        if (state.runner.isPlaying) {
+          f.y = 66 + ((f.y - 66 + f.vy * dt) % 52);
+          f.x = 22 + ((f.x - 22 + (Math.sin(t * 1.4 + f.ph) * 2.5 - 2) * dt + 56) % 56);
+        }
+        if (!(f.x >= 45 && f.x <= 48) && !(f.x >= 62 && f.x <= 65) && !(f.y >= 88 && f.y <= 91)) setLogicalPixel(ctx, f.x, f.y, '#e4eeff', 0.7);
+      });
+      state.runner.sparkles.forEach((sp) => {
+        const g = 0.5 + 0.5 * Math.sin(t * 3.4 + sp.ph);
+        if (g > 0.72) setLogicalPixel(ctx, sp.x, sp.y, '#fff0b6', ((g - 0.72) / 0.28) * (0.55 + 0.45 * pulse));
+      });
+      updateStatusLabels(`* ${state.runner.snow.length + state.runner.sparkles.length} partículas | voxel`, 'pulse_voxel_lanterns()');
+    } else if (sid === 'atardecer_carmesi') {
+      const breath = 0.72 + 0.28 * Math.sin(t * 1.4);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const sg = ctx.createRadialGradient(114 * SCALE, 97 * SCALE, 18, 114 * SCALE, 97 * SCALE, 165);
+      sg.addColorStop(0, `rgba(255, 168, 72, ${0.12 * breath + 0.16 * pulse})`);
+      sg.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(45 * SCALE, 40 * SCALE, 135 * SCALE, 135 * SCALE);
+      const tsg = ctx.createRadialGradient(24 * SCALE, 89 * SCALE, 2, 24 * SCALE, 89 * SCALE, 44);
+      tsg.addColorStop(0, `rgba(255, 232, 128, ${0.22 + 0.34 * pulse})`);
+      tsg.addColorStop(1, 'rgba(255,200,80,0)');
+      ctx.fillStyle = tsg;
+      ctx.fillRect(0, 65 * SCALE, 60 * SCALE, 60 * SCALE);
+      ctx.restore();
+      state.runner.bulbs.forEach((b) => {
+        const hit = b.group === stepIdx % state.runner.bulbs.length ? 0.38 : 0;
+        const a = Math.min(1, 0.38 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4.2 + b.group)) + 0.3 * pulse + hit);
+        setLogicalPixel(ctx, b.x, b.y, b.color, a);
+      });
+      state.runner.snow.forEach((f) => {
+        if (state.runner.isPlaying) {
+          f.y = 40 + ((f.y - 40 + f.vy * dt) % 134);
+          f.x = (f.x + (Math.sin(t * 1.4 + f.ph) * 3.2 - 1.5) * dt + GRID_W) % GRID_W;
+        }
+        setLogicalPixel(ctx, f.x, f.y, '#ffeef0', 0.85);
+        if (f.plus) {
+          [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => {
+            if (f.y + dy >= 40 && f.y + dy < 175) setLogicalPixel(ctx, f.x + dx, f.y + dy, '#ffeef0', 0.48);
+          });
+        }
+      });
+      updateStatusLabels(`* ${state.runner.snow.length} copos | atardecer`, 'pulse_voxel_sun()');
+    } else if (sid === 'gato_luna') {
+      const breath = 0.72 + 0.28 * Math.sin(t * 1.35);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const mg = ctx.createRadialGradient(75 * SCALE, 88 * SCALE, 44 * SCALE, 75 * SCALE, 88 * SCALE, 78 * SCALE);
+      mg.addColorStop(0, 'rgba(255,224,158,0)');
+      mg.addColorStop(0.45, `rgba(255, 224, 158, ${0.12 * breath + 0.16 * pulse})`);
+      mg.addColorStop(1, 'rgba(255,224,158,0)');
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, W, 160 * SCALE);
+      ctx.restore();
+
+      state.runner.sparkles.forEach((sp) => {
+        if (state.runner.isPlaying) sp.x = (sp.x + sp.vx * dt + GRID_W) % GRID_W;
+        if (sp.x > 62 && sp.x < 120 && sp.y > 88 && sp.y < 156) return;
+        const tw = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * 2.6 + sp.phase));
+        setLogicalPixel(ctx, sp.x, sp.y, sp.warm ? '#ffeeba' : '#dae8ff', tw * (0.65 + 0.35 * pulse));
+      });
+      updateStatusLabels(`✦ ${state.runner.sparkles.length} destellos | luna llena`, 'glow_harvest_moon()');
     } else {
       // Obra personalizada ASCII / Pixel Matrix con partículas reactivas a la música
       ctx.globalAlpha = 1.0;
@@ -1535,6 +2159,16 @@
     audioEngine.ensureContext();
     audioEngine.reset(trackName);
     const labelMap = {
+      terror_abismo: 'Terror del Abismo (Dron + Tritono)',
+      susurro_espectral: 'Susurro Espectral (Caja Musical Terror)',
+      elegia_caballero: 'Elegía del Caballero (Laúd Medieval)',
+      hogar_navidad: 'Hogar de Navidad (Piano Cálido)',
+      voxel_navidad: 'Voxel Navideño (Piano Ambiental)',
+      atardecer_pixel: 'Atardecer Pixel (Synthwave)',
+      requiem_carmesi: 'Réquiem Carmesí (Órgano Gótico)',
+      llama_espectral: 'Llama Espectral (Clavecín Oscuro)',
+      catedral_nocturna: 'Catedral Nocturna (Campanadas)',
+      nocturno_lunar: 'Nocturno Lunar (Arpa Nocturna)',
       dulce_navidad: 'Navidad, Navidad, Dulce Navidad',
       campanas: 'Campanas de Navidad',
       arbol: 'Árbol de Navidad',
@@ -1778,13 +2412,72 @@
     document.getElementById('createArtForm')?.addEventListener('submit', handleCreateSubmit);
 
     document.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+      const runnerOpen = !document.getElementById('runnerModal')?.classList.contains('hidden');
+      const createOpen = !document.getElementById('createModal')?.classList.contains('hidden');
+
       if (e.key === 'Escape') {
-        if (!document.getElementById('createModal')?.classList.contains('hidden')) closeCreateModal();
-        else if (!document.getElementById('runnerModal')?.classList.contains('hidden') && !document.fullscreenElement) {
-          closeRunner();
+        if (createOpen) closeCreateModal();
+        else if (runnerOpen && !document.fullscreenElement) closeRunner();
+        else if (typing && tag === 'input') {
+          e.target.blur();
+        }
+        return;
+      }
+
+      if (typing || createOpen) return;
+
+      if (e.key === '/' && !runnerOpen) {
+        e.preventDefault();
+        document.getElementById('searchInput')?.focus();
+      } else if (runnerOpen) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigateRunner(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigateRunner(-1);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key.toLowerCase() === 'm') {
+          toggleMusicMute();
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleFullscreenRunner();
         }
       }
     });
+
+    // Swipe horizontal táctil en móvil para cambiar de obra dentro del visor
+    let touchStartX = null;
+    let touchStartY = null;
+    const stageEl = document.getElementById('crtStageContainer');
+    stageEl?.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches?.[0];
+      if (!t) return;
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+    stageEl?.addEventListener('touchend', (e) => {
+      if (touchStartX === null || touchStartY === null) return;
+      const t = e.changedTouches?.[0];
+      if (!t) return;
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        navigateRunner(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Botón flotante Volver Arriba
+    const topBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+      if (!topBtn) return;
+      topBtn.classList.toggle('hidden', window.scrollY < 380);
+    }, { passive: true });
   });
 
   window.PyArt = {
@@ -1792,6 +2485,10 @@
     cycleTheme,
     toggleCRT,
     toggleMobileMenu,
+    toggleTagDrawer,
+    toggleGridDensity,
+    openRandomArtwork,
+    navigateRunner,
     filterByTag,
     resetFilters,
     openRunner,

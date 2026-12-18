@@ -42,8 +42,8 @@
 
   <!-- ================= NAVBAR ================= -->
   <header class="sticky top-0 z-40 border-b border-[#1f1f2d] bg-[#070709]/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20 gap-3">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
 
         <!-- Logo DKT + Nombre PyArt -->
         <a href="#" class="brand-link flex items-center gap-3.5 group focus:outline-none">
@@ -131,39 +131,39 @@
 
   <!-- ================= HERO ================= -->
   <section class="relative border-b border-[#191924] overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#0d0d12] border border-[#252536] text-xs">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-9">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div class="lg:col-span-8 space-y-3 sm:space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#0d0d12] border border-[#252536] text-[11px] sm:text-xs">
             <span class="w-2 h-2 bg-emerald-400 animate-pulse"></span>
             <span class="font-silk uppercase tracking-wider text-gray-300">Pixel Art HD 180x215 + ♪ Audio Reactivo</span>
             <span class="text-cyan-400 font-mono-code">// 30 FPS</span>
           </div>
 
-          <h1 class="text-2xl sm:text-4xl font-pixel leading-relaxed text-white">
+          <h1 class="text-lg sm:text-3xl xl:text-4xl font-pixel leading-relaxed text-white">
             SANTUARIO <span style="color: var(--accent-bright);">PIXEL ART HD</span>, SHADERS &amp; MÚSICA EN PYTHON
           </h1>
 
-          <p class="text-sm sm:text-base text-gray-400 max-w-2xl leading-relaxed">
+          <p class="text-xs sm:text-sm xl:text-base text-gray-400 max-w-2xl leading-relaxed">
             Animaciones procedurales de <span class="text-gray-100 font-semibold">alto detalle con dithering Bayer, mosaico LED/ASCII estilo live-coding</span> y
-            <span class="text-amber-300 font-semibold">síntesis musical (Celesta / Lo-Fi)</span> cuyas notas iluminan faroles, ventanas, nieve y pinos en tiempo real.
-            Ejecútalas en el navegador o descarga los proyectos completos en <code class="text-cyan-400">NumPy + Pygame (720x1280)</code>.
+            <span class="text-amber-300 font-semibold">síntesis musical (Terror / Gótico / Navideño / Lo-Fi)</span> cuyas notas iluminan faroles, llamas, halos y nieve en tiempo real.
+            Ejecútalas en el navegador o descarga los proyectos en <code class="text-cyan-400">NumPy + Pygame (720x1280)</code>.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2 text-xs font-silk">
-            <div class="px-3 py-1.5 bg-[#0d0d12] border border-[#222230]">
-              OBRAS: <span id="statArtworkCount" class="text-white font-bold">3</span>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 text-[11px] sm:text-xs font-silk">
+            <div class="px-2.5 py-1.5 bg-[#0d0d12] border border-[#222230]">
+              OBRAS: <span id="statArtworkCount" class="text-white font-bold">29</span>
             </div>
-            <div class="px-3 py-1.5 bg-[#0d0d12] border border-[#222230]">
-              AUDIO: <span class="text-amber-300">♪ CELESTA &amp; LO-FI SYNC</span>
+            <div class="px-2.5 py-1.5 bg-[#0d0d12] border border-[#222230]">
+              AUDIO: <span class="text-amber-300">♪ 15 PISTAS SYNC</span>
             </div>
-            <div class="px-3 py-1.5 bg-[#0d0d12] border border-[#222230]">
+            <div class="hidden sm:block px-2.5 py-1.5 bg-[#0d0d12] border border-[#222230]">
               RESOLUCIÓN: <span class="text-cyan-400">180x215 -&gt; 720x1280 NEAREST</span>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-4 flex flex-col items-center justify-center">
+        <div class="hidden lg:flex lg:col-span-4 flex-col items-center justify-center">
           <div class="pixel-box p-5 w-full max-w-xs flex flex-col items-center text-center relative">
             <span class="absolute top-2 left-2.5 text-[10px] font-mono-code text-gray-500">DKT://EMBLEM</span>
             <span id="heroThemeBadge" class="absolute top-2 right-2.5 text-[10px] font-silk text-red-400">CRIMSON</span>
@@ -183,25 +183,80 @@
     </div>
   </section>
 
-  <!-- ================= BUSCADOR Y FILTROS ================= -->
-  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-4">
-    <div class="pixel-box p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="relative flex-1">
-        <span class="absolute inset-y-0 left-3.5 flex items-center text-gray-500 font-mono-code text-sm">&gt;_</span>
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Buscar por título, #music, #winter, #pixel, #lofi, #gothic..."
-          class="w-full pl-10 pr-4 py-2.5 bg-[#070709] border border-[#262637] text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-colors"
-        />
+  <!-- ================= BUSCADOR, COLECCIONES CURADAS Y DENSIDAD ================= -->
+  <section class="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-3">
+    <div class="pixel-box p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-gray-500 font-mono-code text-sm">&gt;_</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar obra, #terror, #gothic, #winter, #voxel, #cat..."
+            aria-label="Buscar obras en la galería"
+            class="w-full min-h-[42px] pl-10 pr-12 py-2 bg-[#070709] border border-[#262637] text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-colors"
+          />
+          <kbd class="hidden sm:inline-flex items-center justify-center absolute inset-y-0 right-2.5 my-auto h-6 px-2 text-[10px] font-mono-code text-gray-400 bg-[#12121a] border border-[#2b2b3d]" title="Atajo de teclado: /">/</kbd>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="window.PyArt.openRandomArtwork()"
+            class="btn-tech-outline min-h-[42px] px-3.5 py-2 text-xs font-silk uppercase tracking-wider flex items-center gap-1.5"
+            title="Abrir una obra aleatoria"
+          >
+            <span>🎲</span><span>ALEATORIO</span>
+          </button>
+          <button
+            type="button"
+            id="tagDrawerToggle"
+            onclick="window.PyArt.toggleTagDrawer()"
+            aria-expanded="false"
+            aria-controls="tagDrawerWrap"
+            class="btn-tech-outline min-h-[42px] px-3 py-2 text-xs font-silk uppercase tracking-wider"
+          >
+            # TAGS <span id="tagDrawerCaret">▾</span>
+          </button>
+          <button
+            type="button"
+            id="densityToggleBtn"
+            onclick="window.PyArt.toggleGridDensity()"
+            class="hidden lg:inline-flex items-center justify-center btn-tech-outline min-h-[42px] px-3 py-2 text-xs font-silk uppercase tracking-wider"
+            title="Alternar densidad de cuadrícula en pantallas grandes"
+          >
+            ⊞ <span id="densityLabel" class="ml-1">CÓMODA</span>
+          </button>
+        </div>
       </div>
-      <div id="tagFilterBar" class="flex flex-wrap items-center gap-2"></div>
+
+      <!-- Barra de Colecciones Curadas (desplazable táctil en móvil) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-[#1c1c28]">
+        <div
+          id="collectionBar"
+          role="tablist"
+          aria-label="Colecciones curadas"
+          class="flex items-center gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory py-0.5"
+        ></div>
+        <p
+          id="galleryResultCount"
+          aria-live="polite"
+          class="text-[11px] font-mono-code text-gray-400 shrink-0"
+        >
+          Mostrando 29 de 29 obras
+        </p>
+      </div>
+
+      <!-- Panel secundario colapsable de etiquetas avanzadas -->
+      <div id="tagDrawerWrap" class="hidden pt-2 border-t border-[#1c1c28]">
+        <div id="tagFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
     </div>
   </section>
 
   <!-- ================= GALERÍA DE CARDS ================= -->
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
-    <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  <main class="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1">
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6"></div>
 
     <div id="emptyState" class="hidden pixel-box p-12 text-center my-6">
       <p class="font-pixel text-sm text-red-400 mb-2">404 // SIN COINCIDENCIAS</p>
@@ -257,10 +312,12 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button type="button" id="btnRunnerPrev" onclick="window.PyArt.navigateRunner(-1)" class="px-2.5 py-1 bg-[#12121a] hover:bg-[#1e1e2c] border border-[#2a2a3c] text-xs text-gray-200 font-silk" title="Obra anterior (←)">‹ ANT</button>
+          <button type="button" id="btnRunnerNext" onclick="window.PyArt.navigateRunner(1)" class="px-2.5 py-1 bg-[#12121a] hover:bg-[#1e1e2c] border border-[#2a2a3c] text-xs text-gray-200 font-silk" title="Siguiente obra (→)">SIG ›</button>
           <button type="button" onclick="window.PyArt.minimizeRunner()" class="px-2.5 py-1 bg-[#12121a] hover:bg-[#1e1e2c] border border-[#2a2a3c] text-xs text-gray-300 font-mono-code" title="Minimizar">_</button>
           <button type="button" onclick="window.PyArt.toggleMaximizeRunner()" class="px-2.5 py-1 bg-[#12121a] hover:bg-[#1e1e2c] border border-[#2a2a3c] text-xs text-gray-300 font-mono-code" title="Maximizar / Restaurar">□</button>
-          <button type="button" onclick="window.PyArt.toggleFullscreenRunner()" class="px-2.5 py-1 bg-[#12121a] hover:border-cyan-400 border border-[#2a2a3c] text-xs text-cyan-400 font-silk" title="Pantalla Completa">⛶ FULL</button>
-          <button type="button" onclick="window.PyArt.closeRunner()" class="px-2.5 py-1 bg-red-950/60 hover:bg-red-700 border border-red-800 text-xs text-white font-mono-code" title="Cerrar">✕</button>
+          <button type="button" onclick="window.PyArt.toggleFullscreenRunner()" class="px-2.5 py-1 bg-[#12121a] hover:border-cyan-400 border border-[#2a2a3c] text-xs text-cyan-400 font-silk" title="Pantalla Completa (F)">⛶ FULL</button>
+          <button type="button" onclick="window.PyArt.closeRunner()" class="px-2.5 py-1 bg-red-950/60 hover:bg-red-700 border border-red-800 text-xs text-white font-mono-code" title="Cerrar (Esc)">✕</button>
         </div>
       </div>
 
@@ -293,6 +350,16 @@
             class="bg-[#07070b] border border-amber-500/60 px-2.5 py-1.5 text-xs font-silk text-amber-200 focus:outline-none focus:border-amber-400"
             title="Cambiar melodía navideña clásica"
           >
+            <option value="terror_abismo">♪ Terror del Abismo (Dark Horror)</option>
+            <option value="susurro_espectral">♪ Susurro Espectral (Creepy Box)</option>
+            <option value="elegia_caballero">♪ Elegía del Caballero (Lute)</option>
+            <option value="hogar_navidad">♪ Hogar de Navidad (Rhodes)</option>
+            <option value="voxel_navidad">♪ Voxel Navideño (Felt Piano)</option>
+            <option value="atardecer_pixel">♪ Atardecer Pixel (Synth)</option>
+            <option value="requiem_carmesi">♪ Réquiem Carmesí (Gothic)</option>
+            <option value="llama_espectral">♪ Llama Espectral (Dungeon)</option>
+            <option value="catedral_nocturna">♪ Catedral Nocturna (Bell)</option>
+            <option value="nocturno_lunar">♪ Nocturno Lunar (Harp)</option>
             <option value="dulce_navidad">♪ Navidad, Dulce Navidad</option>
             <option value="campanas">♪ Campanas de Navidad</option>
             <option value="arbol">♪ Árbol de Navidad</option>
@@ -331,21 +398,33 @@
       </div>
 
       <!-- Tirador retráctil solo visible en móvil -->
-      <div class="md:hidden flex items-center justify-between px-2.5 py-1 bg-[#07070a] border-b border-[#1c1f2e] select-none shrink-0">
+      <div class="md:hidden flex items-center justify-between px-2.5 py-1.5 bg-[#07070a] border-b border-[#1c1f2e] select-none shrink-0 gap-2">
         <button
           type="button"
           id="mobileChromeToggleBtn"
           onclick="window.PyArt.toggleMobileRunnerMenu()"
-          class="px-2.5 py-0.5 bg-[#121521] border border-[#2a2f45] text-[10px] font-silk text-cyan-300 uppercase tracking-wider"
+          class="min-h-[34px] px-2.5 py-1 bg-[#121521] border border-[#2a2f45] text-[10px] font-silk text-cyan-300 uppercase tracking-wider"
         >
           ▼ MENÚ
         </button>
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] font-mono-code text-emerald-300">● 30 fps</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick="window.PyArt.navigateRunner(-1)"
+            class="min-h-[34px] min-w-[34px] px-2 bg-[#121521] border border-[#2a2f45] text-xs text-gray-200 font-silk"
+            aria-label="Obra anterior"
+          >‹</button>
+          <button
+            type="button"
+            onclick="window.PyArt.navigateRunner(1)"
+            class="min-h-[34px] min-w-[34px] px-2 bg-[#121521] border border-[#2a2f45] text-xs text-gray-200 font-silk"
+            aria-label="Siguiente obra"
+          >›</button>
+          <span class="text-[10px] font-mono-code text-emerald-300 px-1">● 30fps</span>
           <button
             type="button"
             onclick="window.PyArt.closeRunner()"
-            class="px-2 py-0.5 bg-red-950/60 border border-red-800 text-[10px] text-white font-mono-code"
+            class="min-h-[34px] min-w-[34px] px-2 bg-red-950/60 border border-red-800 text-[11px] text-white font-mono-code"
             title="Cerrar"
           >
             ✕
@@ -433,6 +512,11 @@
         </div>
 
       </div>
+      <!-- Pista discreta de atajos de teclado en escritorio -->
+      <div class="hidden md:flex items-center justify-between px-4 py-1.5 bg-[#06060a] border-t border-[#1c1f2d] text-[10px] font-mono-code text-gray-500">
+        <span>Atajos: <kbd class="px-1 border border-[#2b2b3d] text-gray-300">←/→</kbd> cambiar obra · <kbd class="px-1 border border-[#2b2b3d] text-gray-300">Espacio</kbd> pausar · <kbd class="px-1 border border-[#2b2b3d] text-gray-300">M</kbd> audio · <kbd class="px-1 border border-[#2b2b3d] text-gray-300">F</kbd> full · <kbd class="px-1 border border-[#2b2b3d] text-gray-300">Esc</kbd> cerrar</span>
+        <span class="text-cyan-400/80">En móvil: desliza ←/→ sobre la obra para navegar</span>
+      </div>
     </div>
   </div>
 
@@ -463,6 +547,16 @@
           <div>
             <label class="block text-xs font-silk uppercase text-gray-400 mb-1.5">Melodía Procedural ♪</label>
             <select id="artMusicPreset" class="w-full px-3 py-2 bg-[#070709] border border-[#28283a] text-sm text-amber-300 focus:outline-none focus:border-amber-400">
+              <option value="terror_abismo">♪ Terror del Abismo (Dron + Tritono)</option>
+              <option value="susurro_espectral">♪ Susurro Espectral (Caja Musical Terror)</option>
+              <option value="elegia_caballero">♪ Elegía del Caballero (Laúd Medieval)</option>
+              <option value="hogar_navidad">♪ Hogar de Navidad (Piano Cálido)</option>
+              <option value="voxel_navidad">♪ Voxel Navideño (Piano Ambiental)</option>
+              <option value="atardecer_pixel">♪ Atardecer Pixel (Synthwave)</option>
+              <option value="requiem_carmesi">♪ Réquiem Carmesí (Órgano Gótico)</option>
+              <option value="llama_espectral">♪ Llama Espectral (Clavecín Oscuro)</option>
+              <option value="catedral_nocturna">♪ Catedral Nocturna (Campanadas)</option>
+              <option value="nocturno_lunar">♪ Nocturno Lunar (Arpa Nocturna)</option>
               <option value="dulce_navidad">♪ Navidad, Navidad, Dulce Navidad</option>
               <option value="campanas">♪ Campanas de Navidad</option>
               <option value="arbol">♪ Árbol de Navidad</option>
@@ -512,12 +606,23 @@
     </div>
   </div>
 
+  <!-- Botón flotante Volver Arriba -->
+  <button
+    type="button"
+    id="backToTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    aria-label="Volver arriba"
+    class="hidden fixed bottom-5 left-5 z-40 btn-tech-outline px-3.5 py-2.5 text-xs font-silk uppercase shadow-xl"
+  >
+    ↑ SUBIR
+  </button>
+
   <!-- Toast notifications -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- ================= FOOTER ================= -->
   <footer class="border-t border-[#1a1a26] bg-[#060608] mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="flex items-center gap-4">
           <img id="footerBrandLogo" src="/static/img/dktore-red-main.png" alt="DKT Logo" class="dkt-logo w-12 h-10 object-contain" />
