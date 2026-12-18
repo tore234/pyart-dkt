@@ -88,6 +88,17 @@
             CRT: <span id="crtStatusText" class="text-cyan-400">ON</span>
           </button>
 
+          <!-- LinkHub de Desarrollo -->
+          <a
+            href="https://link-dktore-cade.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-linkhub-nav px-3 py-2 text-xs font-silk uppercase tracking-wider flex items-center gap-1.5"
+            title="Abrir DKTORE Dev LinkHub"
+          >
+            <span>⚡ LINKHUB</span><span class="text-[10px]">↗</span>
+          </a>
+
           <!-- Botón + NUEVO ARTE -->
           <button
             type="button"
@@ -126,6 +137,14 @@
         <span class="text-xs font-silk uppercase text-gray-400">Filtro Monitor CRT:</span>
         <button type="button" onclick="window.PyArt.toggleCRT()" class="btn-tech-outline px-3 py-1 text-xs font-silk">ALTERNAR CRT</button>
       </div>
+      <a
+        href="https://link-dktore-cade.vercel.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-linkhub-cta w-full mt-2 px-4 py-2.5 text-xs font-silk uppercase tracking-wider flex items-center justify-center gap-2"
+      >
+        <span>⚡ LINKHUB DE DESARROLLO</span><span>↗</span>
+      </a>
     </div>
   </header>
 
@@ -145,9 +164,7 @@
           </h1>
 
           <p class="text-xs sm:text-sm xl:text-base text-gray-400 max-w-2xl leading-relaxed">
-            Animaciones procedurales de <span class="text-gray-100 font-semibold">alto detalle con dithering Bayer, mosaico LED/ASCII estilo live-coding</span> y
-            <span class="text-amber-300 font-semibold">síntesis musical (Terror / Gótico / Navideño / Lo-Fi)</span> cuyas notas iluminan faroles, llamas, halos y nieve en tiempo real.
-            Ejecútalas en el navegador o descarga los proyectos en <code class="text-cyan-400">NumPy + Pygame (720x1280)</code>.
+            Un espacio creado para detenerte y <span class="text-gray-100 font-semibold">disfrutar del arte</span> sin prisa: escenas pixel art llenas de atmósfera, luz viva y <span class="text-amber-300 font-semibold">música que respira al ritmo de cada obra</span>. Explora desde relatos góticos y noches de terror hasta refugios cálidos de invierno, directo en tu navegador o descargando cada pieza.
           </p>
 
           <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 text-[11px] sm:text-xs font-silk">
@@ -155,7 +172,7 @@
               OBRAS: <span id="statArtworkCount" class="text-white font-bold">29</span>
             </div>
             <div class="px-2.5 py-1.5 bg-[#0d0d12] border border-[#222230]">
-              AUDIO: <span class="text-amber-300">♪ 15 PISTAS SYNC</span>
+              AUDIO: <span class="text-amber-300">♪ 25 PISTAS SYNC</span>
             </div>
             <div class="hidden sm:block px-2.5 py-1.5 bg-[#0d0d12] border border-[#222230]">
               RESOLUCIÓN: <span class="text-cyan-400">180x215 -&gt; 720x1280 NEAREST</span>
@@ -350,6 +367,16 @@
             class="bg-[#07070b] border border-amber-500/60 px-2.5 py-1.5 text-xs font-silk text-amber-200 focus:outline-none focus:border-amber-400"
             title="Cambiar melodía navideña clásica"
           >
+            <option value="medieval_synthwave">♪ Medieval Dark Synthwave Rock</option>
+            <option value="medieval_metal">♪ Medieval Dark Metal</option>
+            <option value="medieval_fantasy">♪ Medieval Fantasy Theme</option>
+            <option value="dark_fantasy_ost">♪ Dark Fantasy Soundtrack</option>
+            <option value="hide_slowed_piano">♪ Dark Fantasy ("Hide" Slowed Piano)</option>
+            <option value="dark_fantasy_classic">♪ Dark Fantasy Clásico</option>
+            <option value="medieval_castle">♪ Medieval Castle</option>
+            <option value="dramatic_epic">♪ Dramatic Epic Theme</option>
+            <option value="medieval_villain">♪ Medieval Fantasy Villain</option>
+            <option value="horror_pantomime">♪ Horror Pantomime</option>
             <option value="terror_abismo">♪ Terror del Abismo (Dark Horror)</option>
             <option value="susurro_espectral">♪ Susurro Espectral (Creepy Box)</option>
             <option value="elegia_caballero">♪ Elegía del Caballero (Lute)</option>
@@ -547,6 +574,16 @@
           <div>
             <label class="block text-xs font-silk uppercase text-gray-400 mb-1.5">Melodía Procedural ♪</label>
             <select id="artMusicPreset" class="w-full px-3 py-2 bg-[#070709] border border-[#28283a] text-sm text-amber-300 focus:outline-none focus:border-amber-400">
+              <option value="medieval_synthwave">♪ Medieval Dark Synthwave Rock</option>
+              <option value="medieval_metal">♪ Medieval Dark Metal</option>
+              <option value="medieval_fantasy">♪ Medieval Fantasy Theme</option>
+              <option value="dark_fantasy_ost">♪ Dark Fantasy Soundtrack</option>
+              <option value="hide_slowed_piano">♪ Dark Fantasy ("Hide" Slowed Piano)</option>
+              <option value="dark_fantasy_classic">♪ Dark Fantasy Clásico</option>
+              <option value="medieval_castle">♪ Medieval Castle</option>
+              <option value="dramatic_epic">♪ Dramatic Epic Theme</option>
+              <option value="medieval_villain">♪ Medieval Fantasy Villain</option>
+              <option value="horror_pantomime">♪ Horror Pantomime</option>
               <option value="terror_abismo">♪ Terror del Abismo (Dron + Tritono)</option>
               <option value="susurro_espectral">♪ Susurro Espectral (Caja Musical Terror)</option>
               <option value="elegia_caballero">♪ Elegía del Caballero (Laúd Medieval)</option>
@@ -620,8 +657,59 @@
   <!-- Toast notifications -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
 
+  <!-- ================= LINKHUB DE DESARROLLO DESTACADO ================= -->
+  <section id="devLinkhubSection" class="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-10 sm:mt-14">
+    <div class="linkhub-showcase relative overflow-hidden p-6 sm:p-8 lg:p-10">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <div class="linkhub-emblem-wrap shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <img
+              src="/static/img/dktore-red-main.png"
+              alt="DKTORE Dev LinkHub"
+              class="dkt-logo w-16 h-16 sm:w-20 sm:h-20 object-contain"
+            />
+          </div>
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-black/50 border border-[#2f2f45] text-[10px] sm:text-[11px] font-silk uppercase tracking-widest text-cyan-300">
+              <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+              <span>LIVE DEV PORTAL // DKTORE</span>
+            </div>
+            <h2 class="font-pixel text-base sm:text-xl lg:text-2xl text-white tracking-wider">
+              DKTORE <span style="color: var(--accent-bright);">//</span> DEV LINKHUB
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed italic">
+              &ldquo;Donde el código forja universos de sombra y luz.&rdquo;
+              <span class="not-italic text-gray-400">Explora mi hub central de desarrollo, repositorios, experimentos interactivos, shaders y canales oficiales.</span>
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1 text-[10px] sm:text-[11px] font-mono-code text-gray-300">
+              <span class="px-2 py-0.5 bg-black/45 border border-[#2b2b3f]">GitHub</span>
+              <span class="px-2 py-0.5 bg-black/45 border border-[#2b2b3f]">Proyectos Web</span>
+              <span class="px-2 py-0.5 bg-black/45 border border-[#2b2b3f]">Shaders Python</span>
+              <span class="px-2 py-0.5 bg-black/45 border border-[#2b2b3f]">Contacto &amp; Redes</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
+          <a
+            href="https://link-dktore-cade.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-linkhub-cta min-h-[48px] px-6 py-3 text-xs sm:text-sm font-silk uppercase tracking-wider inline-flex items-center justify-center gap-2.5"
+          >
+            <span>⚡ EXPLORAR LINKHUB</span>
+            <span class="text-sm">↗</span>
+          </a>
+          <span class="text-[11px] font-mono-code text-gray-400 truncate max-w-[260px]">
+            link-dktore-cade.vercel.app
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= FOOTER ================= -->
-  <footer class="border-t border-[#1a1a26] bg-[#060608] mt-12">
+  <footer class="border-t border-[#1a1a26] bg-[#060608] mt-10">
     <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="flex items-center gap-4">
@@ -648,9 +736,107 @@
     </div>
   </footer>
 
+  <!-- ================= BOTÓN FLOTANTE MINI-GAME ================= -->
+  <button
+    type="button"
+    id="floatingGameBtn"
+    onclick="window.PyArtGame.open()"
+    aria-label="Jugar Caballeros vs Demonios"
+    title="Jugar mini-game Pixel Medieval: Caballeros vs Demonios"
+    class="floating-game-btn fixed bottom-5 right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 text-xs font-silk uppercase tracking-wider text-amber-100"
+  >
+    <img src="/static/img/game/knight_idle.png" alt="" class="pixelated w-7 h-8 object-contain" />
+    <span>⚔ JUGAR</span>
+  </button>
+
+  <!-- ================= MODAL MINI-GAME: CABALLEROS VS DEMONIOS ================= -->
+  <div
+    id="miniGameModal"
+    class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mini-game Caballeros vs Demonios"
+  >
+    <div class="pixel-box w-full max-w-3xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[95vh] flex flex-col overflow-hidden bg-[#0b0b12]">
+      <!-- HUD Superior -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#07070b] border-b border-[#242436] shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-silk">
+          <div class="flex items-center gap-1.5" aria-label="Vida del caballero">
+            <img id="mgHpBarImg" src="/static/img/game/hp_bar_5.png" alt="Vida 5/5" class="pixelated h-6 sm:h-7 w-auto object-contain" />
+            <span id="mgHp" class="text-[10px] sm:text-xs font-mono-code text-red-300">5/5</span>
+          </div>
+          <span id="mgWave" class="text-amber-300 px-2 py-0.5 bg-[#14141f] border border-[#2b2b3f]">OLEADA 1</span>
+          <span class="text-gray-300">PTS: <strong id="mgScore" class="text-white">0</strong></span>
+          <span id="mgCombo" class="hidden px-1.5 py-0.5 bg-amber-950/80 border border-amber-400 text-amber-300 font-bold text-[10px]">x2</span>
+          <span class="hidden sm:inline text-cyan-300">MAX: <strong id="mgHigh">0</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="window.PyArtGame.toggleAudio()"
+            class="p-0.5 hover:scale-105 transition-transform"
+            title="Activar/Silenciar audio del juego"
+            aria-label="Audio del juego"
+          >
+            <img id="mgAudioBtnImg" src="/static/img/game/btn_on.png" alt="Audio ON/OFF" class="pixelated h-7 w-auto object-contain" />
+          </button>
+          <button type="button" onclick="window.PyArtGame.togglePause()" class="btn-tech-outline px-2.5 py-1 text-[11px] font-silk" title="Pausar (P)">❚❚</button>
+          <button type="button" onclick="window.PyArtGame.close()" class="px-2.5 py-1 bg-red-950/70 hover:bg-red-700 border border-red-800 text-xs text-white font-mono-code" title="Cerrar (Esc)">✕</button>
+        </div>
+      </div>
+
+      <!-- Arena Pixel Art -->
+      <div class="relative flex-1 min-h-0 flex items-center justify-center bg-[#06060b] p-2 sm:p-3 overflow-hidden">
+        <canvas id="miniGameCanvas" class="pixelated w-full max-w-[680px] aspect-[16/10] bg-[#0c0b12] border-2 border-[#312d45] shadow-2xl cursor-crosshair"></canvas>
+
+        <!-- Overlay Inicio / Game Over con botones retro -->
+        <div id="mgOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <div class="flex items-center gap-5 mb-1">
+            <img src="/static/img/game/knight_idle.png" alt="Caballero" class="pixelated w-11 h-16 object-contain" />
+            <span class="font-pixel text-sm sm:text-base text-red-400">VS</span>
+            <span
+              class="pixelated inline-block w-16 h-14 -scale-x-100 bg-no-repeat"
+              style="background-image:url('/static/img/game/mob_demon.png'); background-size: 600% 100%; background-position: 0 0;"
+              role="img"
+              aria-label="Demonio"
+            ></span>
+          </div>
+          <h3 id="mgOverlayTitle" class="font-pixel text-base sm:text-xl text-amber-300 tracking-wider">CABALLEROS VS DEMONIOS</h3>
+          <p id="mgOverlaySub" class="text-xs sm:text-sm text-gray-300 max-w-sm">4 reinos medievales · 6 monstruos animados · Jefes</p>
+          <button
+            type="button"
+            onclick="window.PyArtGame.startMatch()"
+            class="mt-1 hover:scale-105 active:scale-95 transition-transform focus:outline-none"
+            aria-label="Comenzar partida"
+          >
+            <img id="mgOverlayBtnImg" src="/static/img/game/btn_start.png" alt="START" class="pixelated w-36 sm:w-44 h-auto object-contain" />
+          </button>
+          <p class="hidden sm:block text-[10px] font-mono-code text-gray-400 mt-1">
+            PC: <kbd class="px-1 border border-[#353548]">WASD/Flechas</kbd> mover · <kbd class="px-1 border border-[#353548]">Espacio/Clic</kbd> atacar · <kbd class="px-1 border border-[#353548]">Shift</kbd> dash · <kbd class="px-1 border border-[#353548]">P</kbd> pausa
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles Táctiles Móvil (visibles en pantallas táctiles / < lg) -->
+      <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#09090f] border-t border-[#232336] shrink-0 select-none">
+        <!-- Joystick Virtual 360° -->
+        <div id="mgJoystickBase" class="mg-joy-base" aria-label="Joystick de movimiento">
+          <div class="mg-joy-ring"></div>
+          <div id="mgJoystickKnob" class="mg-joy-knob"></div>
+        </div>
+        <!-- Botones de acción -->
+        <div class="flex flex-col gap-2.5">
+          <button type="button" id="mgTouchAttack" class="mg-action-btn mg-attack-btn">⚔ ATACAR</button>
+          <button type="button" id="mgTouchDash" class="mg-action-btn mg-dash-btn">🛡 DASH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script id="initialArtworksData" type="application/json">
     {{ initial_artworks | tojson }}
   </script>
   <script src="/static/js/app.js"></script>
+  <script src="/static/js/minigame.js"></script>
 </body>
 </html>

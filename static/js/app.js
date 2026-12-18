@@ -32,12 +32,85 @@
 
   // ==================== PARTITURAS PROCEDURALES ====================
   const NOTE_FREQS = {
-    C2: 65.41, D2: 73.42, 'D#2': 77.78, E2: 82.41, F2: 87.31, G2: 98.00, 'G#2': 103.83, A2: 110.00, 'A#2': 116.54, B2: 123.47,
-    C3: 130.81, D3: 146.83, 'D#3': 155.56, E3: 164.81, F3: 174.61, G3: 196.00, 'G#3': 207.65, A3: 220.00, 'A#3': 233.08, B3: 246.94,
+    C2: 65.41, 'C#2': 69.30, D2: 73.42, 'D#2': 77.78, E2: 82.41, F2: 87.31, 'F#2': 92.50, G2: 98.00, 'G#2': 103.83, A2: 110.00, 'A#2': 116.54, B2: 123.47,
+    C3: 130.81, 'C#3': 138.59, D3: 146.83, 'D#3': 155.56, E3: 164.81, F3: 174.61, 'F#3': 185.00, G3: 196.00, 'G#3': 207.65, A3: 220.00, 'A#3': 233.08, B3: 246.94,
     C4: 261.63, 'C#4': 277.18, D4: 293.66, 'D#4': 311.13, E4: 329.63, F4: 349.23, 'F#4': 369.99, G4: 392.00, 'G#4': 415.30, A4: 440.00, 'A#4': 466.16, B4: 493.88,
     C5: 523.25, 'C#5': 554.37, D5: 587.33, 'D#5': 622.25, E5: 659.25, F5: 698.46, 'F#5': 739.99, G5: 783.99, 'G#5': 830.61, A5: 880.00, 'A#5': 932.33, B5: 987.77,
     C6: 1046.50, D6: 1174.66, E6: 1318.51,
   };
+
+  // Partituras Dark Medieval / Dark Fantasy / Horror (IDs personalizados)
+  const SCORE_MEDIEVAL_SYNTHWAVE = [
+    ['E4', 'E2', 0.28], ['F4', 'E2', 0.28], ['G4', 'E2', 0.28], ['B4', 'E2', 0.42],
+    ['C5', 'C3', 0.28], ['B4', 'C3', 0.28], ['A4', 'C3', 0.28], ['G4', 'G2', 0.42],
+    ['F4', 'F2', 0.28], ['E4', 'E2', 0.28], ['D4', 'D2', 0.28], ['E4', 'E2', 0.56],
+    ['B4', 'B2', 0.28], ['C5', 'C3', 0.28], ['D5', 'D3', 0.28], ['E5', 'E2', 0.72],
+  ];
+
+  const SCORE_MEDIEVAL_METAL = [
+    ['E3', 'E2', 0.22], ['E3', 'E2', 0.22], ['F3', 'F2', 0.22], ['E3', 'E2', 0.22],
+    ['G#3', 'E2', 0.22], ['A3', 'A2', 0.22], ['B3', 'B2', 0.44], ['C4', 'C3', 0.22],
+    ['B3', 'B2', 0.22], ['A3', 'A2', 0.22], ['G#3', 'E2', 0.22], ['E3', 'E2', 0.44],
+    ['D4', 'D3', 0.22], ['C4', 'C3', 0.22], ['B3', 'B2', 0.22], ['A3', 'A2', 0.22],
+    ['G#3', 'E2', 0.34], ['F3', 'F2', 0.22], ['E3', 'E2', 0.68],
+  ];
+
+  const SCORE_MEDIEVAL_FANTASY = [
+    ['G4', 'G2', 0.42], ['A4', null, 0.28], ['B4', 'G2', 0.42], ['C5', 'C3', 0.42],
+    ['D5', 'D3', 0.56], ['C5', 'C3', 0.28], ['B4', 'G2', 0.42], ['A4', 'F2', 0.42],
+    ['G4', 'G2', 0.42], ['F4', 'F2', 0.28], ['E4', 'C3', 0.42], ['F4', 'D3', 0.42],
+    ['G4', 'G2', 0.88],
+  ];
+
+  const SCORE_DARK_FANTASY_OST = [
+    ['C4', 'C2', 0.92], ['G4', 'G2', 0.72], ['G#4', 'G#2', 0.82], ['G4', 'G2', 0.62],
+    ['D#4', 'C2', 0.82], ['F4', 'F2', 0.62], ['D4', 'G2', 0.82], ['C4', 'C2', 1.18],
+    ['C5', 'C3', 0.82], ['B4', 'G2', 0.62], ['G#4', 'G#2', 0.82], ['G4', 'G2', 0.82],
+    ['F4', 'F2', 0.62], ['D#4', 'D#2', 0.62], ['D4', 'G2', 0.72], ['C4', 'C2', 1.35],
+  ];
+
+  const SCORE_HIDE_SLOWED_PIANO = [
+    ['E5', 'A2', 0.96], ['C5', 'A2', 0.82], ['B4', 'E2', 0.92], ['A4', 'F2', 1.05],
+    ['C5', 'F2', 0.84], ['A4', 'C3', 0.84], ['G4', 'G2', 0.96], ['E4', 'E2', 1.12],
+    ['F4', 'D2', 0.92], ['E4', 'E2', 0.92], ['A4', 'A2', 1.48],
+  ];
+
+  const SCORE_DARK_FANTASY_CLASSIC = [
+    ['F#4', 'F#2', 0.96], ['A4', 'F#2', 0.72], ['C#5', 'C#3', 0.88], ['B4', 'B2', 0.76],
+    ['A4', 'D2', 0.84], ['G#4', 'C#2', 0.84], ['F#4', 'F#2', 1.16],
+    ['E5', 'A2', 0.88], ['D5', 'D3', 0.76], ['C#5', 'C#3', 0.88], ['B4', 'B2', 0.76],
+    ['A4', 'F#2', 0.92], ['G#4', 'C#3', 0.84], ['F#4', 'F#2', 1.36],
+  ];
+
+  const SCORE_MEDIEVAL_CASTLE = [
+    ['D4', 'D2', 0.52], ['A4', 'D3', 0.52], ['F4', 'F2', 0.52], ['G4', 'G2', 0.52],
+    ['A4', 'A2', 0.68], ['G4', 'G2', 0.34], ['F4', 'F2', 0.52], ['E4', 'C3', 0.52],
+    ['D4', 'D2', 0.52], ['C4', 'C2', 0.34], ['D4', 'D2', 0.68], ['A4', 'A2', 0.52],
+    ['B4', 'G2', 0.52], ['A4', 'A2', 0.52], ['F4', 'F2', 0.52], ['E4', 'A2', 0.52],
+    ['D4', 'D2', 1.15],
+  ];
+
+  const SCORE_DRAMATIC_EPIC = [
+    ['E4', 'E2', 0.34], ['E4', 'E2', 0.34], ['G4', 'G2', 0.34], ['A4', 'A2', 0.52],
+    ['B4', 'B2', 0.68], ['C5', 'C3', 0.34], ['B4', 'B2', 0.34], ['A4', 'A2', 0.52],
+    ['G4', 'G2', 0.34], ['F#4', 'D2', 0.34], ['E4', 'E2', 0.68],
+    ['B4', 'B2', 0.34], ['E5', 'E3', 0.68], ['D5', 'D3', 0.34], ['C5', 'C3', 0.34],
+    ['B4', 'B2', 0.68], ['A4', 'A2', 0.34], ['G4', 'G2', 0.34], ['F#4', 'D2', 0.34], ['E4', 'E2', 1.05],
+  ];
+
+  const SCORE_MEDIEVAL_VILLAIN = [
+    ['C4', 'C2', 0.24], ['C#4', null, 0.24], ['D4', 'G2', 0.24], ['D#4', null, 0.24],
+    ['G4', 'C2', 0.36], ['D#4', null, 0.24], ['C4', 'C2', 0.36], ['B3', 'G2', 0.36],
+    ['G4', 'G2', 0.24], ['F#4', null, 0.24], ['F4', 'F2', 0.24], ['E4', null, 0.24],
+    ['D#4', 'C2', 0.36], ['D4', 'G2', 0.36], ['C4', 'C2', 0.56], ['G3', 'G2', 0.36], ['C4', 'C2', 0.62],
+  ];
+
+  const SCORE_HORROR_PANTOMIME = [
+    ['D#5', 'A2', 0.42], ['A4', null, 0.42], ['D4', null, 0.42],
+    ['G#4', 'D2', 0.42], ['G4', null, 0.42], ['C#4', null, 0.42],
+    ['F#5', 'C3', 0.42], ['C5', null, 0.42], ['B4', null, 0.42],
+    ['G#4', 'G#2', 0.64], ['A4', 'D#2', 0.42], ['D4', 'D2', 0.96],
+  ];
 
   // Partituras Dark Terror
   const SCORE_TERROR_ABYSS = [
@@ -230,6 +303,16 @@
   ];
 
   const SCORES = {
+    medieval_synthwave: SCORE_MEDIEVAL_SYNTHWAVE,
+    medieval_metal: SCORE_MEDIEVAL_METAL,
+    medieval_fantasy: SCORE_MEDIEVAL_FANTASY,
+    dark_fantasy_ost: SCORE_DARK_FANTASY_OST,
+    hide_slowed_piano: SCORE_HIDE_SLOWED_PIANO,
+    dark_fantasy_classic: SCORE_DARK_FANTASY_CLASSIC,
+    medieval_castle: SCORE_MEDIEVAL_CASTLE,
+    dramatic_epic: SCORE_DRAMATIC_EPIC,
+    medieval_villain: SCORE_MEDIEVAL_VILLAIN,
+    horror_pantomime: SCORE_HORROR_PANTOMIME,
     terror_abismo: SCORE_TERROR_ABYSS,
     susurro_espectral: SCORE_SUSURRO_ESPECTRAL,
     elegia_caballero: SCORE_ELEGIA,
@@ -338,24 +421,27 @@
         const isChip = this.preset === 'arbol' || this.preset === 'chiptune';
         const isLofi = this.preset === 'manana_navidad' || this.preset === 'lofi';
         const isJazz = this.preset === 'jazz_navidad' || this.preset === 'gothic';
-        const isOrgan = this.preset === 'requiem_carmesi' || this.preset === 'catedral_nocturna';
-        const isTerror = this.preset === 'terror_abismo';
+        const isOrgan = this.preset === 'requiem_carmesi' || this.preset === 'catedral_nocturna' || this.preset === 'dark_fantasy_ost';
+        const isTerror = this.preset === 'terror_abismo' || this.preset === 'horror_pantomime';
         const isWhisper = this.preset === 'susurro_espectral';
-        const isHarpsi = this.preset === 'llama_espectral';
-        osc1.type = isTerror ? 'sawtooth' : isOrgan ? 'sawtooth' : isWhisper ? 'sine' : isHarpsi ? 'triangle' : isLofi || isJazz ? 'triangle' : isChip ? 'square' : 'sine';
-        osc1.frequency.setValueAtTime(isWhisper ? freq * 0.996 : freq, now);
+        const isHarpsi = this.preset === 'llama_espectral' || this.preset === 'medieval_castle';
+        const isHeavy = this.preset === 'medieval_metal' || this.preset === 'medieval_synthwave' || this.preset === 'dramatic_epic';
+        const isVillain = this.preset === 'medieval_villain';
+        const isSlowPiano = this.preset === 'hide_slowed_piano' || this.preset === 'dark_fantasy_classic';
+        osc1.type = isHeavy || isTerror || isOrgan ? 'sawtooth' : isVillain || isChip ? 'square' : isWhisper || isSlowPiano ? 'sine' : isHarpsi || isLofi || isJazz ? 'triangle' : 'sine';
+        osc1.frequency.setValueAtTime(isWhisper || this.preset === 'horror_pantomime' ? freq * 0.996 : freq, now);
 
         osc2.type = 'sine';
-        const overtone = isTerror ? 2.13 : isWhisper ? 1.012 : isOrgan ? 2.0 : isHarpsi ? 3.0 : this.preset === 'catedral_nocturna' ? 2.76 : isJazz ? 2.0 : 4.0;
+        const overtone = isHeavy ? 1.5 : isTerror ? 2.13 : isWhisper ? 1.012 : isOrgan ? 2.0 : isHarpsi ? 3.0 : isSlowPiano ? 2.0 : this.preset === 'catedral_nocturna' ? 2.76 : isJazz ? 2.0 : 4.0;
         osc2.frequency.setValueAtTime(freq * overtone, now);
 
         const g2 = this.ctx.createGain();
-        g2.gain.setValueAtTime(isTerror ? 0.28 : isWhisper ? 0.24 : isOrgan ? 0.22 : isJazz ? 0.12 : 0.18, now);
-        g2.gain.exponentialRampToValueAtTime(0.001, now + (isTerror || isWhisper ? 1.3 : isOrgan ? 0.85 : 0.30));
+        g2.gain.setValueAtTime(isHeavy ? 0.30 : isTerror ? 0.28 : isWhisper ? 0.24 : isOrgan ? 0.22 : isJazz ? 0.12 : 0.18, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + (isSlowPiano || isTerror || isWhisper ? 1.35 : isOrgan ? 0.85 : isVillain ? 0.20 : 0.30));
 
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(isTerror ? 0.15 : isWhisper ? 0.26 : isOrgan ? 0.14 : isChip ? 0.12 : 0.34, now + (isTerror ? 0.08 : isOrgan ? 0.04 : 0.012));
-        env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(duration + (isTerror || isWhisper ? 1.3 : isOrgan ? 0.95 : 0.65), 1.1));
+        env.gain.linearRampToValueAtTime(isHeavy ? 0.18 : isTerror ? 0.15 : isWhisper ? 0.26 : isSlowPiano ? 0.32 : isOrgan ? 0.14 : isVillain || isChip ? 0.13 : 0.34, now + (isTerror ? 0.08 : isSlowPiano ? 0.03 : isOrgan ? 0.04 : 0.012));
+        env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(duration + (isSlowPiano || isTerror || isWhisper ? 1.4 : isOrgan ? 0.95 : isVillain ? 0.18 : 0.65), isVillain ? 0.32 : 1.1));
 
         osc1.connect(env);
         osc2.connect(g2);
@@ -767,6 +853,16 @@
     grid.innerHTML = list
       .map((art) => {
         const musicLabels = {
+          medieval_synthwave: '♪ MEDIEVAL SYNTH',
+          medieval_metal: '♪ MEDIEVAL METAL',
+          medieval_fantasy: '♪ MEDIEVAL FANTASY',
+          dark_fantasy_ost: '♪ DARK FANTASY OST',
+          hide_slowed_piano: '♪ HIDE PIANO',
+          dark_fantasy_classic: '♪ DARK CLASSIC',
+          medieval_castle: '♪ MEDIEVAL CASTLE',
+          dramatic_epic: '♪ DRAMATIC EPIC',
+          medieval_villain: '♪ VILLAIN MARCH',
+          horror_pantomime: '♪ HORROR PANTOMIME',
           terror_abismo: '♪ TERROR ABISMO',
           susurro_espectral: '♪ SUSURRO ESPECTRAL',
           elegia_caballero: '♪ ELEGÍA CABALLERO',
@@ -2159,6 +2255,16 @@
     audioEngine.ensureContext();
     audioEngine.reset(trackName);
     const labelMap = {
+      medieval_synthwave: 'Medieval Dark Synthwave Rock (73601308314044)',
+      medieval_metal: 'Medieval Dark Metal (76468025491129)',
+      medieval_fantasy: 'Medieval Fantasy Theme (5798034500)',
+      dark_fantasy_ost: 'Dark Fantasy Soundtrack (135609653444873)',
+      hide_slowed_piano: 'Dark Fantasy "Hide" Slowed Piano (123584554132464)',
+      dark_fantasy_classic: 'Dark Fantasy Clásico (1837286563)',
+      medieval_castle: 'Medieval Castle (1839906422)',
+      dramatic_epic: 'Dramatic Epic Theme (1836103901)',
+      medieval_villain: 'Medieval Fantasy Villain (1836102324)',
+      horror_pantomime: 'Horror Pantomime (1836272467)',
       terror_abismo: 'Terror del Abismo (Dron + Tritono)',
       susurro_espectral: 'Susurro Espectral (Caja Musical Terror)',
       elegia_caballero: 'Elegía del Caballero (Laúd Medieval)',
