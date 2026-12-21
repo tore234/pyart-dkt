@@ -24,7 +24,7 @@
   const BRAZIER_CW = 40;
   const BRAZIER_CH = 44;
   const DRAGON_SIZE = 112;
-  const MAX_SQUAD = 5;
+  const MAX_SQUAD = 3;
 
   const BESTIARY_NAMES = [
     'guardian_hierro',
@@ -257,6 +257,7 @@
     soulKeys: 0,
     spirit: { x: 110, y: 200, trail: [], transferring: false, fx: 0, fy: 0, tx: 0, ty: 0, toIdx: 0, t: 0, dur: 0.22 },
     cages: [],
+    platforms: [], crates: [], puzzle: null, shockwaves: [],
     npcs: [], nearbyNpc: null,
     enemies: [], corpses: [],
     projectiles: [], playerProjs: [],
@@ -304,14 +305,42 @@
     game.portal = { x: W - 46, y: Math.round((top + bottom) / 2), r: 34 };
   }
 
+  function getResourceSpec(classKey) {
+    if (classKey === '05_guardabosques') return { resType: 'arrows', maxRes: 6 };
+    const sp = CLASS_SPECS[classKey] || CLASS_SPECS.knight_crimson;
+    if (sp.cat === 'Mágicos') return { resType: 'mana', maxRes: 100 };
+    return { resType: 'fury', maxRes: 100 };
+  }
+
+  function initAllyResource(a) {
+    const rs = getResourceSpec(a.hero.classKey);
+    a.resType = rs.resType;
+    a.maxRes = rs.maxRes;
+    a.res = rs.resType === 'fury' ? 0 : rs.maxRes;
+    a.reloadTimer = 0;
+    a.groundZ = 0;
+  }
+
+  function getGroundZ(x, y, curZ) {
+    let best = 0;
+    for (const pl of game.platforms) {
+      if (x >= pl.x - 4 && x <= pl.x + pl.w + 4 && Math.abs(y - pl.y) <= pl.depth && curZ >= pl.z - 8) {
+        if (pl.z > best) best = pl.z;
+      }
+    }
+    return best;
+  }
+
   function makeAlly(hero, x, y) {
     const spec = getHeroSpec(hero);
+    const rs = getResourceSpec(hero.classKey);
     getCachedImage(hero.sheet);
     getCachedImage(hero.portrait);
     return {
       hero,
       spec,
-      x, y, z: 0, vz: 0,
+      x, y, z: 0, vz: 0, groundZ: 0,
+      resType: rs.resType, maxRes: rs.maxRes, res: rs.resType === 'fury' ? 0 : rs.maxRes, reloadTimer: 0,
       facing: 1, moving: false, runPhase: Math.random() * 4,
       hp: 5, maxHp: 5, alive: true,
       invuln: 0,
@@ -679,6 +708,7 @@
     const act = getActiveAlly();
     if (act) {
       act.hero = h; act.spec = spec; act.skillCd = 0; act.skillMaxCd = spec.spCd; act.powerTimer = 0;
+      initAllyResource(act);
       addBurst(act.x, act.y - 24, '#67e8f9', 14, 110);
       addFloatText(act.x, act.y - 56, `¡${h.name.toUpperCase()}!`, '#67e8f9', true);
     }
@@ -692,6 +722,7 @@
     game.mode = 'hub'; game.paused = false; game.stageCleared = false;
     game.enemies = []; game.corpses = []; game.projectiles = []; game.playerProjs = [];
     game.pickups = []; game.rings = []; game.vfx = []; game.cages = [];
+    game.platforms = []; game.crates = []; game.puzzle = null; game.shockwaves = [];
     const ph = getCurrentPhase(); const pnum = ph ? ph.phase : 1;
     const st = ph ? (ph.stages[PHASE_META[pnum]?.hubStage ?? 0] || ph.stages[0]) : null;
     if (st) { getCachedImage(st.src); syncArenaBounds(st); }
@@ -715,13 +746,91 @@
     enterHub(true);
   }
 
+  function spawnStageLayout(pnum, isBoss) {
+    const aTop = game.arena.top;
+    const aBot = game.arena.bottom;
+    const yMid = Math.round((aTop + aBot) / 2);
+    const yLow = Math.round(aTop + (aBot - aTop) * 0.34);
+    const yHigh = Math.round(aTop + (aBot - aTop) * 0.68);
+    game.platforms = isBoss ? [
+      { x: 76, y: yLow + 6, w: 112, depth: 24, z: 42 },
+      { x: W - 188, y: yLow + 6, w: 112, depth: 24, z: 42 },
+      { x: W / 2 - 58, y: yLow - 6, w: 116, depth: 22, z: 72 },
+    ] : [
+      { x: 88, y: yHigh, w: 114, depth: 24, z: 40 },
+      { x: W - 208, y: yLow + 10, w: 116, depth: 24, z: 42 },
+      { x: W / 2 - 62, y: yLow, w: 124, depth: 24, z: 68 },
+    ];
+    game.crates = [
+      { x: 165, y: Math.min(aBot - 8, yHigh + 12), z: 0, hp: 2, maxHp: 2, shake: 0, broken: false },
+      { x: game.platforms[1].x + Math.round(game.platforms[1].w * 0.5), y: game.platforms[1].y, z: game.platforms[1].z, hp: 2, maxHp: 2, shake: 0, broken: false },
+    ];
+    if (!isBoss) {
+      game.crates.push({ x: W - 110, y: Math.min(aBot - 8, yHigh + 6), z: 0, hp: 2, maxHp: 2, shake: 0, broken: false });
+    }
+    const highPlat = game.platforms[2];
+    game.puzzle = {
+      solved: false,
+      rewardPos: { x: highPlat.x + highPlat.w / 2, y: highPlat.y, z: highPlat.z },
+      nodes: [
+        { x: 118, y: Math.min(aBot - 10, yMid + 26), z: 0, lit: false },
+        { x: highPlat.x + Math.round(highPlat.w * 0.5), y: highPlat.y, z: highPlat.z, lit: false },
+      ],
+    };
+    game.shockwaves = [];
+  }
+
+  function breakCrate(cr) {
+    if (!cr || cr.broken) return;
+    cr.broken = true;
+    sfx.guardBreak();
+    addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 14, 120);
+    addBurst(cr.x, cr.y - 12 - cr.z, '#fde047', 6, 90);
+    const hasClosedCage = game.cages.some((c) => !c.opened);
+    const r = Math.random();
+    let kind = 'orb';
+    if (hasClosedCage && r < 0.25) kind = 'key';
+    else if (r < 0.58) kind = 'orb';
+    else if (r < 0.82) kind = 'chest';
+    else kind = 'gold';
+    game.pickups.push({ x: cr.x, y: cr.y, z: cr.z || 0, kind, life: 16 });
+    addFloatText(cr.x, cr.y - 34 - cr.z, '¡BOTÍN!', '#fde047', false);
+  }
+
+  function lightPuzzleNode(nd) {
+    if (!game.puzzle || game.puzzle.solved || nd.lit) return;
+    nd.lit = true;
+    sfx.pickup();
+    addRing(nd.x, nd.y - 10 - nd.z, 54, '#38bdf8', 0.4);
+    addBurst(nd.x, nd.y - 16 - nd.z, '#7dd3fc', 14, 120);
+    addFloatText(nd.x, nd.y - 44 - nd.z, '◆ RUNA ACTIVA', '#7dd3fc', true);
+    if (game.puzzle.nodes.every((n) => n.lit)) {
+      game.puzzle.solved = true;
+      sfx.rescue();
+      game.shake = 9;
+      addScore(300);
+      addFloatText(W / 2, game.arena.top - 22, '⚡ RAYO RÚNICO +300 ⚡', '#fde047', true);
+      game.enemies.forEach((e) => {
+        e.stunTimer = Math.max(e.stunTimer, 2.0);
+        addRing(e.x, e.y - 16, 62, '#7dd3fc', 0.45);
+        addBurst(e.x, e.y - 32, '#e0f2fe', 16, 150);
+        hitEnemy(e, 6, 0, 0, true);
+      });
+      processEnemyDeaths();
+      const rp = game.puzzle.rewardPos;
+      game.pickups.push({ x: rp.x, y: rp.y, z: rp.z, kind: 'chest', life: 22 });
+      addFloatText(rp.x, rp.y - 48 - rp.z, '¡COFRE SECRETO!', '#fde047', true);
+      updateHud();
+    }
+  }
+
   function startStage(pIdx, sIdx) {
     closeDialogue();
     game.phaseIdx = pIdx % (game.data?.phases?.length || 5);
     game.stageIdx = sIdx % 5;
     game.mode = 'combat'; game.paused = false; game.stageCleared = false;
     game.enemies = []; game.corpses = []; game.projectiles = []; game.playerProjs = [];
-    game.pickups = []; game.rings = []; game.vfx = [];
+    game.pickups = []; game.rings = []; game.vfx = []; game.shockwaves = [];
     const st = getCurrentStage();
     if (st) { getCachedImage(st.src); syncArenaBounds(st); }
     if (!game.squad.length) initSquad();
@@ -729,41 +838,43 @@
     game.squad.forEach((a, i) => {
       if (!a.alive) { a.alive = true; a.hp = 2; }
       a.x = Math.max(42, 108 - i * 24); a.y = yMid + (i % 2 === 0 ? 8 : -10);
-      a.z = 0; a.vz = 0; a.facing = 1; a.blocking = false;
+      a.z = 0; a.vz = 0; a.groundZ = 0; a.facing = 1; a.blocking = false;
     });
     if (!game.squad[game.activeIdx]?.alive) game.activeIdx = 0;
-    spawnStageCage();
-    game.stageBanner = 2.2;
-
     const pnum = st ? st.phase : 1;
     const meta = PHASE_META[pnum] || PHASE_META[1];
     const isBoss = st && st.type === 'arena_jefe';
+    spawnStageLayout(pnum, isBoss);
+    spawnStageCage();
+    game.stageBanner = 2.2;
+
     sfx.setMood(isBoss ? 'boss' : meta.mood);
     sfx.portal();
 
-    game.spawnLeft = isBoss ? 4 + game.phaseIdx : 6 + game.phaseIdx * 2 + game.stageIdx;
+    game.spawnLeft = isBoss ? 5 + game.phaseIdx : 7 + game.phaseIdx * 3 + game.stageIdx;
     game.spawnTimer = 0.5;
 
     if (isBoss) {
       const isDrag = meta.bossKind === 'dragon';
-      const maxHp = isDrag ? 62 : 34 + pnum * 9;
-      const bx = W - 110; const by = yMid;
+      const maxHp = isDrag ? 115 : 44 + pnum * 12;
+      const bx = W - 115; const by = yMid;
       const bSpec = BESTIARY_SPECS[meta.bossKind] || { scale: 1.15, canJump: false, canBlock: true };
       game.enemies.push({
         kind: meta.bossKind, boss: true, bossName: meta.bossName, isDragon: isDrag,
         x: bx, y: by, z: 0, vz: 0, hp: maxHp, maxHp,
-        speed: isDrag ? 58 : 54,
-        scale: isDrag ? 1.15 : (bSpec.scale * 1.48),
-        radius: isDrag ? 32 : 28,
+        speed: isDrag ? 62 : 58,
+        scale: isDrag ? 1.78 : (bSpec.scale * 1.56),
+        radius: isDrag ? 42 : 30,
         canJump: !isDrag && bSpec.canJump, canBlock: !isDrag,
         hitFlash: 0, hurtTimer: 0, windupTimer: 0, attackAnim: 0,
         attackDur: isDrag ? 0.72 : 0.45,
-        blocking: false, blockTimer: 0, blockCd: 4.0, jumpCd: 3.5,
-        shootCd: 1.6, meleeCd: 0.9, facing: -1, walkPhase: 0,
+        blocking: false, blockTimer: 0, blockCd: 3.6, jumpCd: 3.2,
+        shootCd: 1.4, meleeCd: 0.85, shockCd: isDrag ? 4.4 : 5.2,
+        facing: -1, walkPhase: 0,
         slowTimer: 0, rootTimer: 0, burnTimer: 0, markTimer: 0, stunTimer: 0,
-        score: 1000 + pnum * 300,
+        score: 1200 + pnum * 350,
       });
-      spawnVfx('fx_dust', bx, by + 6, 6, 64, 64, 12, 1.5, 1);
+      spawnVfx('fx_dust', bx, by + 6, 6, 64, 64, 12, isDrag ? 2.1 : 1.5, 1);
     }
 
     updateOverlays(); updateHud(); renderSquadBar(); sfx.startBgm();
@@ -777,19 +888,20 @@
     const fromRight = Math.random() < 0.75;
     const x = fromRight ? W - 26 : 30;
     const y = game.arena.top + 8 + Math.random() * (game.arena.bottom - game.arena.top - 16);
+    const eHp = Math.round((sp.hp + pnum * 1.4) * 1.35);
 
     game.enemies.push({
       kind, boss: false, isDragon: false,
       x, y, z: 0, vz: 0,
-      hp: sp.hp + Math.floor(pnum * 1.2), maxHp: sp.hp + Math.floor(pnum * 1.2),
-      speed: sp.speed + pnum * 2, scale: sp.scale, radius: sp.r, ranged: sp.ranged,
+      hp: eHp, maxHp: eHp,
+      speed: sp.speed + pnum * 2 + 6, scale: sp.scale, radius: sp.r, ranged: sp.ranged,
       projCol: sp.col || '#fb923c',
       canJump: sp.canJump, canBlock: sp.canBlock,
       hitFlash: 0, hurtTimer: 0, windupTimer: 0, attackAnim: 0, attackDur: 0.36,
-      blocking: false, blockTimer: 0, blockCd: 2.8 + Math.random() * 2.5,
-      jumpCd: 2.2 + Math.random() * 2.4,
-      shootCd: (sp.cd || 2.3) * (0.65 + Math.random() * 0.6),
-      meleeCd: 0.6, facing: fromRight ? -1 : 1, walkPhase: Math.random() * 6,
+      blocking: false, blockTimer: 0, blockCd: 2.5 + Math.random() * 2.2,
+      jumpCd: 2.0 + Math.random() * 2.2,
+      shootCd: (sp.cd || 2.1) * (0.62 + Math.random() * 0.55),
+      meleeCd: 0.55, facing: fromRight ? -1 : 1, walkPhase: Math.random() * 6,
       slowTimer: 0, rootTimer: 0, burnTimer: 0, markTimer: 0, stunTimer: 0,
       score: sp.score,
     });
@@ -878,9 +990,31 @@
   function performAllyAttack(a, isPossessed = true) {
     if (!a || !a.alive || a.attackCd > 0 || a.blocking) return;
     const h = a.hero; const spec = a.spec;
-    const spiritBoost = isPossessed ? 1.3 : 0.85;
+    // Lógica de recarga / recursos por arquetipo
+    if (a.resType === 'arrows') {
+      if (a.reloadTimer > 0) return;
+      if (a.res <= 0) {
+        a.reloadTimer = 1.05;
+        if (isPossessed) addFloatText(a.x, a.y - 54 - a.z, 'RECARGA...', '#bef264', false);
+        return;
+      }
+      a.res--;
+      if (a.res <= 0) {
+        a.reloadTimer = 1.05;
+        if (isPossessed) addFloatText(a.x, a.y - 54 - a.z, 'RECARGANDO...', '#bef264', false);
+      }
+    } else if (a.resType === 'mana') {
+      if (a.res < 12) {
+        if (isPossessed) addFloatText(a.x, a.y - 54 - a.z, 'SIN MANÁ', '#38bdf8', false);
+        return;
+      }
+      a.res = Math.max(0, a.res - 12);
+    }
+
+    const highMult = a.z >= 36 ? 1.25 : 1;
+    const spiritBoost = (isPossessed ? 1.3 : 0.85) * highMult;
     const isHammer = h.classKey === 'knight_crimson' && a.powerTimer > 0;
-    const isAir = a.z > 8;
+    const isAir = a.z > (a.groundZ || 0) + 8;
     a.attackDur = isHammer ? 0.22 : Math.max(0.18, spec.cd - 0.03);
     a.attackCd = (isHammer ? 0.23 : spec.cd) * (isPossessed ? 1 : 1.45);
     a.attackAnim = a.attackDur;
@@ -891,50 +1025,86 @@
         x: a.x + a.facing * 24, y: a.y - 30 - a.z,
         vx: a.facing * spec.projSpd, vy: 0,
         dmg: Math.max(1, Math.round(spec.dmg * spiritBoost)),
-        col: isPossessed ? spec.projCol : spec.projCol,
+        col: spec.projCol,
         size: h.classKey === '03_piromante' ? 11 : 8,
-        pierce: false, heavy: isAir, life: 1.8, hitIds: new Set(),
+        pierce: false, heavy: isAir || highMult > 1, life: 1.8, hitIds: new Set(),
       });
+      if (isPossessed) updateHud();
       return;
     }
 
     if (isPossessed) sfx.slash(isHammer);
     const range = isHammer ? 76 : spec.range;
-    const dmg = Math.max(1, Math.round((isHammer ? 4 : spec.dmg) * spiritBoost));
+    let dmg = Math.max(1, Math.round((isHammer ? 4 : spec.dmg) * spiritBoost));
+    let furyCrit = false;
+    if (a.resType === 'fury' && a.res >= 100) {
+      furyCrit = true; a.res = 0; dmg = Math.round(dmg * 1.6);
+      if (isPossessed) {
+        addFloatText(a.x, a.y - 62 - a.z, '¡FURIA CRÍTICA!', '#fb923c', true);
+        addBurst(a.x, a.y - 24 - a.z, '#fb923c', 12, 130);
+      }
+    }
     const reachX = a.x + a.facing * (isHammer ? 38 : 32);
-    const reachY = a.y - 16;
-    if (isHammer) spawnVfx('fx_dust', reachX, a.y + 2, 6, 64, 64, 16, 0.95, a.facing);
+    const reachY = a.y - 16 - a.z;
+    if (isHammer) spawnVfx('fx_dust', reachX, a.y + 2 - a.z, 6, 64, 64, 16, 0.95, a.facing);
 
-    // Golpear jaulas para romper barrotes
+    // Golpear jaulas, cajas destructibles y runas
     if (isPossessed) {
       for (const cg of game.cages) {
-        if (!cg.opened && Math.hypot(cg.x - reachX, cg.y - reachY) < 48) {
+        if (!cg.opened && Math.hypot(cg.x - reachX, cg.y - (a.y - 16)) < 48) {
           cg.hp--; cg.shake = 0.22; sfx.block();
           addBurst(cg.x, cg.y - 20, '#e2e8f0', 7, 90);
           if (cg.hp <= 0) rescueCage(cg);
+        }
+      }
+      for (const cr of game.crates) {
+        if (!cr.broken && Math.hypot(cr.x - reachX, (cr.y - 12 - cr.z) - reachY) < 46) {
+          cr.hp--; cr.shake = 0.2; sfx.hit();
+          addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 6, 85);
+          if (cr.hp <= 0) breakCrate(cr);
+        }
+      }
+      if (game.puzzle && !game.puzzle.solved) {
+        for (const nd of game.puzzle.nodes) {
+          if (!nd.lit && Math.hypot(nd.x - reachX, (nd.y - 12 - nd.z) - reachY) < 48) lightPuzzleNode(nd);
         }
       }
     }
 
     let hits = 0;
     for (const e of game.enemies) {
-      const d = Math.hypot(e.x - reachX, (e.y - 16) - reachY);
+      const d = Math.hypot(e.x - reachX, (e.y - 16 - (e.z || 0)) - reachY);
       if (d <= e.radius + range * 0.65) {
         const ka = Math.atan2(e.y - a.y, e.x - a.x);
-        hitEnemy(e, dmg, Math.cos(ka) * (isHammer ? 30 : 20), Math.sin(ka) * 10, isHammer || isAir);
+        hitEnemy(e, dmg, Math.cos(ka) * (isHammer ? 30 : 20), Math.sin(ka) * 10, isHammer || isAir || furyCrit);
         hits++;
       }
     }
-    if (hits > 0) { if (isPossessed) { game.shake = Math.min(6, 2 + hits); sfx.hit(); } processEnemyDeaths(); }
+    if (hits > 0) {
+      if (a.resType === 'fury' && !furyCrit) a.res = Math.min(a.maxRes, a.res + hits * 14);
+      if (isPossessed) { game.shake = Math.min(6, 2 + hits); sfx.hit(); updateHud(); }
+      processEnemyDeaths();
+    }
   }
 
   function performSpecial() {
     const p = getActiveAlly();
     if (!p || !p.alive || p.skillCd > 0 || game.mode !== 'combat' || game.dialogueOpen) return;
+    if (p.resType === 'mana' && p.res < 30) {
+      addFloatText(p.x, p.y - 54 - p.z, 'MANÁ BAJO (30)', '#38bdf8', false);
+      return;
+    }
+    if (p.resType === 'mana') p.res = Math.max(0, p.res - 30);
+    else if (p.resType === 'arrows') { p.res = p.maxRes; p.reloadTimer = 0; }
+    else if (p.resType === 'fury' && p.res >= 100) {
+      p.res = 0;
+      addFloatText(p.x, p.y - 84 - p.z, '¡ESPECIAL DE FURIA!', '#fb923c', true);
+    }
     const h = p.hero; const spec = p.spec;
     p.skillCd = spec.spCd; p.skillDur = 0.44; p.skillAnim = p.skillDur;
     sfx.special(); sfx.voiceShout(spec.voice, spec.wave);
     addFloatText(p.x, p.y - 72 - p.z, h.skill.toUpperCase(), spec.color, true);
+    updateHud();
 
     switch (h.classKey) {
       case 'knight_crimson': p.powerTimer = p.powerMax; addRing(p.x, p.y - 14, 76, '#fbbf24', 0.4); break;
@@ -1017,10 +1187,10 @@
   }
 
   function performJump(a) {
-    if (!a || !a.alive || a.z > 0) return;
-    a.vz = 265;
+    if (!a || !a.alive || a.z > (a.groundZ || 0) + 1) return;
+    a.vz = 310;
     if (a === getActiveAlly()) sfx.jump();
-    spawnVfx('fx_dust', a.x, a.y + 2, 6, 64, 64, 18, 0.65, a.facing);
+    spawnVfx('fx_dust', a.x, a.y + 2 - a.z, 6, 64, 64, 18, 0.65, a.facing);
   }
 
   function performDash(a) {
@@ -1039,9 +1209,13 @@
     if (a.blocking && a.guardStamina > 0) {
       if (a.parryWindow > 0) {
         sfx.parry(); a.invuln = 0.55; a.guardStamina = Math.min(100, a.guardStamina + 25);
+        if (a.resType === 'mana') a.res = Math.min(a.maxRes, a.res + 25);
+        else if (a.resType === 'fury') a.res = Math.min(a.maxRes, a.res + 30);
+        else if (a.resType === 'arrows') { a.res = a.maxRes; a.reloadTimer = 0; }
         game.hitstop = 0.05; game.shake = 5;
-        addRing(a.x, a.y - 24, 78, '#fde047', 0.36); addBurst(a.x, a.y - 26, '#fef08a', 16, 150);
-        addFloatText(a.x, a.y - 54, '¡PARRY!', '#fde047', true);
+        addRing(a.x, a.y - 24 - a.z, 78, '#fde047', 0.36); addBurst(a.x, a.y - 26 - a.z, '#fef08a', 16, 150);
+        addFloatText(a.x, a.y - 54 - a.z, '¡PARRY!', '#fde047', true);
+        if (isPoss) updateHud();
         game.enemies.forEach((e) => { if (Math.hypot(e.x - a.x, e.y - a.y) < 92) { e.stunTimer = 1.6; e.blocking = false; e.hitFlash = 0.15; } });
         if (sourceProj) {
           game.playerProjs.push({ x: a.x, y: a.y - 26, vx: -sourceProj.vx * 1.45, vy: -sourceProj.vy * 1.2, dmg: 6, col: '#fde047', size: 12, pierce: true, heavy: true, life: 1.5, hitIds: new Set() });
@@ -1210,8 +1384,9 @@
         const nHost = getActiveAlly();
         if (nHost) {
           nHost.invuln = Math.max(nHost.invuln, 0.55);
-          addRing(nHost.x, nHost.y - 16, 62, '#67e8f9', 0.36);
-          addFloatText(nHost.x, nHost.y - 62, '¡POSEÍDO!', '#67e8f9', true);
+          if (nHost.resType === 'arrows') { nHost.res = nHost.maxRes; nHost.reloadTimer = 0; }
+          addRing(nHost.x, nHost.y - 16 - nHost.z, 62, '#67e8f9', 0.36);
+          addFloatText(nHost.x, nHost.y - 62 - nHost.z, '¡POSEÍDO!', '#67e8f9', true);
           sfx.voiceShout(nHost.spec.voice, nHost.spec.wave);
         }
         updateHeroVisuals(); updateHud(); renderSquadBar();
@@ -1245,18 +1420,36 @@
       a.powerTimer = Math.max(0, a.powerTimer - dt); a.shieldTimer = Math.max(0, a.shieldTimer - dt);
       a.hurtTimer = Math.max(0, a.hurtTimer - dt); a.stepDustCd = Math.max(0, a.stepDustCd - dt);
       a.parryWindow = Math.max(0, a.parryWindow - dt);
-      if (a.z > 0 || a.vz !== 0) {
+      // Recarga / regeneración de recurso por clase
+      if (a.resType === 'mana') a.res = Math.min(a.maxRes, a.res + 24 * dt);
+      else if (a.resType === 'arrows' && a.reloadTimer > 0) {
+        a.reloadTimer -= dt;
+        if (a.reloadTimer <= 0) { a.reloadTimer = 0; a.res = a.maxRes; if (idx === game.activeIdx) updateHud(); }
+      }
+      // Física vertical + aterrizaje en plataformas 2.5D
+      const prevZ = a.z;
+      const gZ = getGroundZ(a.x, a.y, a.z);
+      a.groundZ = gZ;
+      if (a.z > gZ || a.vz !== 0) {
         a.z += a.vz * dt; a.vz -= 720 * dt;
-        if (a.z <= 0) { a.z = 0; a.vz = 0; spawnVfx('fx_dust', a.x, a.y + 2, 6, 64, 64, 18, 0.52, a.facing); }
+        const landZ = getGroundZ(a.x, a.y, prevZ);
+        if (a.vz <= 0 && a.z <= landZ) {
+          a.z = landZ; a.vz = 0; a.groundZ = landZ;
+          spawnVfx('fx_dust', a.x, a.y + 2 - a.z, 6, 64, 64, 18, 0.52, a.facing);
+        } else if (a.z <= 0) {
+          a.z = 0; a.vz = 0; a.groundZ = 0;
+          spawnVfx('fx_dust', a.x, a.y + 2, 6, 64, 64, 18, 0.52, a.facing);
+        }
       }
       if (a.blocking) a.guardStamina = Math.max(0, a.guardStamina - dt * 16);
       else a.guardStamina = Math.min(100, a.guardStamina + dt * 28);
       if (idx !== game.activeIdx && !game.dialogueOpen) updateAllyAI(a, p, dt);
     });
+    updateResourcePill(p);
 
     // Control directo del huésped poseído
     const wantBlock = !game.dialogueOpen && game.mode === 'combat' && (input.blockHeld || input.keys.has('ShiftLeft') || input.keys.has('ShiftRight') || input.keys.has('KeyC'));
-    if (wantBlock && p.guardStamina > 2 && p.z === 0) {
+    if (wantBlock && p.guardStamina > 2 && p.z <= (p.groundZ || 0) + 1) {
       if (!p.wasBlocking) p.parryWindow = 0.24;
       p.blocking = true;
     } else p.blocking = false;
@@ -1267,10 +1460,10 @@
 
     if (!game.dialogueOpen && p.alive) {
       if (p.dashTimer > 0) {
-        p.dashTimer -= dt; p.x += p.dashDx * 365 * dt; p.y += p.dashDy * 250 * dt; p.moving = true;
+        p.dashTimer -= dt; p.x += p.dashDx * 380 * dt; p.y += p.dashDy * 260 * dt; p.moving = true;
       } else {
         const { dx, dy } = getMoveVec();
-        let spd = p.spec.spd * 1.25; // Bonus del Espíritu Poseedor (+25% vel)
+        let spd = p.spec.spd * 1.37; // Mayor agilidad del Espíritu Poseedor (+37% vel)
         if (p.blocking) spd *= 0.52;
         p.x += dx * spd * dt; p.y += dy * spd * 0.78 * dt;
         p.moving = dx !== 0 || dy !== 0;
@@ -1308,6 +1501,16 @@
           game.soulKeys--; rescueCage(cg);
         }
       }
+      // Cajas destructibles (shake timer)
+      for (const cr of game.crates) if (cr.shake > 0) cr.shake = Math.max(0, cr.shake - dt);
+      // Pedestales rúnicos: activar al acercarse en la misma altura
+      if (game.puzzle && !game.puzzle.solved) {
+        for (const nd of game.puzzle.nodes) {
+          if (!nd.lit && Math.hypot(p.x - nd.x, p.y - nd.y) < 32 && Math.abs(p.z - nd.z) < 26) {
+            lightPuzzleNode(nd);
+          }
+        }
+      }
 
       if (!game.stageCleared) {
         if (game.spawnLeft > 0) {
@@ -1328,12 +1531,31 @@
               sfx.hit(); if (!b.pierce) { remove = true; break; }
             }
           }
-          // También daña jaulas
-          for (const cg of game.cages) {
-            if (!cg.opened && Math.hypot(b.x - cg.x, b.y - (cg.y - 20)) < 28) {
-              cg.hp--; cg.shake = 0.2; sfx.block(); remove = true;
-              if (cg.hp <= 0) rescueCage(cg);
-              break;
+          // También daña jaulas y cajas
+          if (!remove) {
+            for (const cg of game.cages) {
+              if (!cg.opened && Math.hypot(b.x - cg.x, b.y - (cg.y - 20)) < 28) {
+                cg.hp--; cg.shake = 0.2; sfx.block(); remove = true;
+                if (cg.hp <= 0) rescueCage(cg);
+                break;
+              }
+            }
+          }
+          if (!remove) {
+            for (const cr of game.crates) {
+              if (!cr.broken && Math.hypot(b.x - cr.x, b.y - (cr.y - 14 - cr.z)) < 26) {
+                cr.hp--; cr.shake = 0.2; sfx.hit(); remove = true;
+                addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 6, 85);
+                if (cr.hp <= 0) breakCrate(cr);
+                break;
+              }
+            }
+          }
+          if (!remove && game.puzzle && !game.puzzle.solved) {
+            for (const nd of game.puzzle.nodes) {
+              if (!nd.lit && Math.hypot(b.x - nd.x, b.y - (nd.y - 14 - nd.z)) < 26) {
+                lightPuzzleNode(nd); break;
+              }
             }
           }
           processEnemyDeaths();
@@ -1368,7 +1590,19 @@
         e.walkPhase += dt * (e.boss ? 5.5 : 8);
 
         const immobile = e.hurtTimer > 0.1 || e.rootTimer > 0 || e.stunTimer > 0 || e.blocking;
-        const spdMul = e.slowTimer > 0 ? 0.45 : 1;
+        const enraged = e.hp <= e.maxHp * (e.isDragon ? 0.5 : 0.4);
+        const spdMul = (e.slowTimer > 0 ? 0.45 : 1) * (enraged ? 1.18 : 1);
+
+        // Ondas de choque del jefe (saltar a plataforma o brincar para esquivar)
+        if (e.boss && !immobile) {
+          e.shockCd = (e.shockCd ?? 4.5) - dt;
+          if (e.shockCd <= 0) {
+            e.shockCd = (e.isDragon && enraged) ? 3.2 : (e.isDragon ? 4.4 : 5.2);
+            game.shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.isDragon ? 320 : 240, spd: e.isDragon ? 165 : 138, color: e.isDragon ? '#ef4444' : '#f59e0b', hitSet: new Set() });
+            game.shake = Math.max(game.shake, 5);
+            sfx.drum(0.09, 68);
+          }
+        }
 
         // Telegrafiado de ataque -> lanza golpe/proyectil al terminar windup
         if (e.windupTimer > 0) {
@@ -1377,12 +1611,12 @@
             e.attackAnim = e.attackDur || 0.36;
             if (e.ranged || e.boss) {
               const isDrag = e.isDragon;
-              const spread = isDrag ? [-2, -1, 0, 1, 2] : (e.boss ? [-1, 0, 1] : [0]);
-              if (isDrag) spawnVfx('fx_dragon_fire', e.x + e.facing * 32, e.y - 36, 7, 64, 80, 14, 1.0, e.facing);
+              const spread = isDrag ? (enraged ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2]) : (e.boss ? [-1, 0, 1] : [0]);
+              if (isDrag) spawnVfx('fx_dragon_fire', e.x + e.facing * 44, e.y - 54, 7, 64, 80, 14, 1.35, e.facing);
               spread.forEach((k) => {
-                const a = Math.atan2(dy, dx) + k * 0.25;
-                const ps = isDrag ? 172 : 162;
-                game.projectiles.push({ x: e.x + e.facing * 20, y: e.y - 28, vx: Math.cos(a) * ps, vy: Math.sin(a) * ps * 0.85, life: 4.2, col: e.projCol || (isDrag ? '#ef4444' : '#f97316'), size: isDrag ? 12 : 9 });
+                const a = Math.atan2(dy, dx) + k * (isDrag && enraged ? 0.2 : 0.25);
+                const ps = isDrag ? (enraged ? 188 : 174) : 165;
+                game.projectiles.push({ x: e.x + e.facing * (isDrag ? 28 : 20), y: e.y - (isDrag ? 44 : 28), vx: Math.cos(a) * ps, vy: Math.sin(a) * ps * 0.85, life: 4.2, col: e.projCol || (isDrag ? '#ef4444' : '#f97316'), size: isDrag ? 13 : 9 });
               });
             } else if (dist < e.radius + 32 && target.z < 20) {
               damageAlly(target, 1);
@@ -1394,11 +1628,11 @@
         if (!immobile) {
           // Salto táctico enemigo
           if (e.canJump && e.z === 0 && e.jumpCd <= 0 && dist > 60 && dist < 210) {
-            e.vz = 215; e.jumpCd = 3.2 + Math.random() * 2.5;
+            e.vz = 225; e.jumpCd = 3.0 + Math.random() * 2.2;
           }
           // Bloqueo táctico enemigo
-          if (e.canBlock && e.blockCd <= 0 && dist < 130 && Math.random() < 0.015) {
-            e.blocking = true; e.blockTimer = 1.1; continue;
+          if (e.canBlock && e.blockCd <= 0 && dist < 130 && Math.random() < 0.018) {
+            e.blocking = true; e.blockTimer = 1.05; continue;
           }
 
           if (e.ranged && !e.boss) {
@@ -1406,15 +1640,15 @@
             e.x += (dx / dist) * e.speed * spdMul * moveSign * dt;
             e.y += (dy / dist) * e.speed * spdMul * 0.72 * moveSign * dt;
             e.shootCd -= dt;
-            if (e.shootCd <= 0) { e.windupTimer = 0.42; e.shootCd = Math.max(1.5, 2.7 - game.phaseIdx * 0.1); }
+            if (e.shootCd <= 0) { e.windupTimer = 0.4; e.shootCd = Math.max(1.2, (2.5 - game.phaseIdx * 0.1) * (enraged ? 0.72 : 1)); }
           } else {
             e.x += (dx / dist) * e.speed * spdMul * dt;
             e.y += (dy / dist) * e.speed * spdMul * 0.75 * dt;
             if (e.boss) {
               e.shootCd -= dt;
-              if (e.shootCd <= 0) { e.windupTimer = 0.48; e.shootCd = e.isDragon ? 2.2 : 2.5; }
+              if (e.shootCd <= 0) { e.windupTimer = enraged ? 0.42 : 0.48; e.shootCd = (e.isDragon ? 2.0 : 2.35) * (enraged ? 0.76 : 1); }
             } else if (dist < e.radius + 22 && e.meleeCd <= 0) {
-              e.windupTimer = 0.34; e.meleeCd = 1.2;
+              e.windupTimer = 0.32; e.meleeCd = enraged ? 0.86 : 1.15;
             }
           }
         }
@@ -1423,40 +1657,63 @@
       }
       processEnemyDeaths();
 
+      // Ondas de choque del suelo (dañan aliados con z < 18)
+      for (let i = game.shockwaves.length - 1; i >= 0; i--) {
+        const sw = game.shockwaves[i];
+        sw.r += sw.spd * dt;
+        for (const a of game.squad) {
+          if (!a.alive || a.z >= 18 || sw.hitSet.has(a)) continue;
+          const d = Math.hypot(a.x - sw.x, (a.y - sw.y) * 2.0);
+          if (Math.abs(d - sw.r) < 16) {
+            sw.hitSet.add(a);
+            damageAlly(a, 1);
+          }
+        }
+        if (sw.r >= sw.maxR) game.shockwaves.splice(i, 1);
+      }
+
       // Proyectiles enemigos
       for (let i = game.projectiles.length - 1; i >= 0; i--) {
         const b = game.projectiles[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let remove = b.life <= 0 || b.x < -10 || b.x > W + 10 || b.y < 80 || b.y > H + 10;
         if (!remove) {
           for (const a of game.squad) {
-            if (!a.alive || a.z >= 18) continue;
-            if (Math.hypot(b.x - a.x, b.y - (a.y - 22)) < 16) { damageAlly(a, 1, b); remove = true; break; }
+            if (!a.alive || Math.abs(b.y - (a.y - 22 - a.z)) > 20) continue;
+            if (Math.hypot(b.x - a.x, b.y - (a.y - 22 - a.z)) < 16) { damageAlly(a, 1, b); remove = true; break; }
           }
         }
         if (remove) game.projectiles.splice(i, 1);
       }
 
-      // Pickups (llave magnetizada, cofre cura escuadrón, oro da poder)
+      // Pickups (llave magnetizada, orbe recurso, cofre cura escuadrón, oro da poder)
       for (let i = game.pickups.length - 1; i >= 0; i--) {
         const pk = game.pickups[i]; pk.life -= dt;
         if (pk.life <= 0) { game.pickups.splice(i, 1); continue; }
+        const pz = pk.z || 0;
         const dp = Math.hypot(pk.x - p.x, pk.y - p.y);
-        if (pk.kind === 'key' && dp < 95 && dp > 1) {
+        if ((pk.kind === 'key' || pk.kind === 'orb') && dp < 95 && dp > 1) {
           pk.x += ((p.x - pk.x) / dp) * 180 * dt;
           pk.y += ((p.y - pk.y) / dp) * 180 * dt;
         }
-        if (dp < 28) {
+        if (dp < 28 && Math.abs(p.z - pz) < 34) {
           if (pk.kind === 'key') {
             game.soulKeys++; sfx.pickup();
-            addFloatText(pk.x, pk.y - 26, '🔑 LLAVE DEL ALMA', '#fde047', true);
+            addFloatText(pk.x, pk.y - 26 - pz, '🔑 LLAVE DEL ALMA', '#fde047', true);
+          } else if (pk.kind === 'orb') {
+            sfx.pickup();
+            if (p.resType === 'mana') p.res = Math.min(p.maxRes, p.res + 45);
+            else if (p.resType === 'arrows') { p.res = p.maxRes; p.reloadTimer = 0; }
+            else p.res = Math.min(p.maxRes, p.res + 45);
+            p.skillCd = Math.max(0, p.skillCd - 1.5);
+            addFloatText(pk.x, pk.y - 26 - pz, p.resType === 'arrows' ? '🏹 CARCAJ LLENO' : p.resType === 'mana' ? '💧 +45 MANÁ' : '🔥 +45 FURIA', '#7dd3fc', true);
           } else if (pk.kind === 'chest') {
             sfx.heal();
             p.hp = Math.min(p.maxHp, p.hp + 2);
             game.squad.forEach((al) => { if (al !== p && al.alive) al.hp = Math.min(al.maxHp, al.hp + 1); });
-            addScore(100); addFloatText(pk.x, pk.y - 28, 'CURA +100 ♥', '#86efac', true);
+            addScore(100); addFloatText(pk.x, pk.y - 28 - pz, 'CURA +100 ♥', '#86efac', true);
           } else {
             sfx.pickup(); addScore(150); p.powerTimer = p.powerMax; p.skillCd = 0;
-            addFloatText(pk.x, pk.y - 28, 'PODER +150', '#fde047', true);
+            addFloatText(pk.x, pk.y - 28 - pz, 'PODER +150', '#fde047', true);
           }
           game.pickups.splice(i, 1); updateHud(); renderSquadBar();
         }
@@ -1581,7 +1838,21 @@
       ctx.fillStyle = '#4ade80'; ctx.fillRect(a.x - bw / 2, a.y - 68, Math.round(bw * (a.hp / a.maxHp)), 3);
     }
     if (isPoss && game.mode === 'combat') {
-      const bw = 34; let by = a.y + 4;
+      const bw = 34; let by = a.y + 4 - a.z;
+      // Mini-barra de recurso (flechas / maná / furia)
+      if (a.resType === 'arrows') {
+        const pipW = 4; const gap = 2; const startX = Math.round(a.x - ((a.maxRes * (pipW + gap) - gap) / 2));
+        for (let k = 0; k < a.maxRes; k++) {
+          ctx.fillStyle = a.reloadTimer > 0 ? '#64748b' : (k < a.res ? '#bef264' : 'rgba(0,0,0,0.65)');
+          ctx.fillRect(startX + k * (pipW + gap), by, pipW, 3);
+        }
+        by += 4;
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(a.x - bw / 2, by, bw, 3);
+        ctx.fillStyle = a.resType === 'mana' ? '#38bdf8' : (a.res >= 100 ? '#fde047' : '#fb923c');
+        ctx.fillRect(a.x - bw / 2, by, Math.round(bw * Math.max(0, a.res / a.maxRes)), 3);
+        by += 4;
+      }
       if (a.guardStamina < 99) { ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(a.x - bw / 2, by, bw, 3); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(a.x - bw / 2, by, Math.round(bw * (a.guardStamina / 100)), 3); by += 4; }
       if (a.skillCd > 0) { ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(a.x - bw / 2, by, bw, 3); ctx.fillStyle = '#c084fc'; ctx.fillRect(a.x - bw / 2, by, Math.round(bw * (1 - a.skillCd / a.skillMaxCd)), 3); }
     }
@@ -1632,16 +1903,91 @@
   }
 
   function drawDragon(ctx, e, mode = 'move', deathFrame = -1) {
-    let key = 'dragon_move'; let frameIdx = 0; let hover = Math.sin(game.time * 4.5 + e.x * 0.05) * 5;
+    let key = 'dragon_move'; let frameIdx = 0; let hover = Math.sin(game.time * 4.5 + e.x * 0.05) * 6;
     if (mode === 'death') { key = 'dragon_death'; frameIdx = Math.max(0, Math.min(5, deathFrame)); hover = 0; }
     else if (mode === 'attack') { key = 'dragon_attack'; frameIdx = Math.floor(Math.max(0, Math.min(0.999, 1 - e.attackAnim / (e.attackDur || 0.72))) * 9); hover *= 0.4; }
     else frameIdx = Math.floor(game.time * 7.5 + (e.walkPhase || 0)) % 7;
-    const im = sprites[key]; const dw = Math.round(DRAGON_SIZE * (e.scale || 1.15)); const dh = Math.round(DRAGON_SIZE * (e.scale || 1.15));
+    const im = sprites[key]; const dw = Math.round(DRAGON_SIZE * (e.scale || 1.78)); const dh = Math.round(DRAGON_SIZE * (e.scale || 1.78));
+    const raged = mode !== 'death' && e.maxHp && e.hp <= e.maxHp * 0.5;
     ctx.save(); ctx.translate(Math.round(e.x), Math.round(e.y));
-    if (mode !== 'death') { ctx.fillStyle = 'rgba(0,0,0,0.44)'; ctx.beginPath(); ctx.ellipse(0, -1, dw * 0.24, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (mode !== 'death') {
+      const auraR = raged ? 84 + Math.sin(game.time * 12) * 10 : 72;
+      const ag = ctx.createRadialGradient(0, -dh * 0.36 + hover, 8, 0, -dh * 0.36 + hover, auraR);
+      ag.addColorStop(0, raged ? 'rgba(239, 68, 68, 0.44)' : 'rgba(153, 27, 27, 0.28)');
+      ag.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ag; ctx.fillRect(-auraR, -dh * 0.36 + hover - auraR, auraR * 2, auraR * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.beginPath(); ctx.ellipse(0, -1, dw * 0.28, 9, 0, 0, Math.PI * 2); ctx.fill();
+    }
     if (e.facing < 0) ctx.scale(-1, 1);
-    if (im && im.complete && im.naturalWidth > 0) { if (e.hitFlash > 0) ctx.filter = 'brightness(2.4) saturate(0.2)'; ctx.drawImage(im, frameIdx * DRAGON_SIZE, 0, DRAGON_SIZE, DRAGON_SIZE, Math.round(-dw / 2), Math.round(-dh + 22 + hover), dw, dh); }
+    if (im && im.complete && im.naturalWidth > 0) { if (e.hitFlash > 0) ctx.filter = 'brightness(2.4) saturate(0.2)'; ctx.drawImage(im, frameIdx * DRAGON_SIZE, 0, DRAGON_SIZE, DRAGON_SIZE, Math.round(-dw / 2), Math.round(-dh + 30 + hover), dw, dh); }
     ctx.restore();
+  }
+
+  function drawPlatforms(ctx) {
+    const palettes = [
+      { top: '#4b6043', side: '#2f2419', trim: '#86efac' },
+      { top: '#4a4e69', side: '#22223b', trim: '#94a3b8' },
+      { top: '#3c5a52', side: '#1f2924', trim: '#34d399' },
+      { top: '#5a3946', side: '#27141e', trim: '#f43f5e' },
+      { top: '#5c2c2c', side: '#261114', trim: '#f59e0b' },
+    ];
+    const pal = palettes[game.phaseIdx % palettes.length];
+    game.platforms.forEach((pl) => {
+      const py = Math.round(pl.y - pl.z);
+      ctx.save();
+      // Sombra en el suelo
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath(); ctx.ellipse(pl.x + pl.w / 2, pl.y + 4, pl.w * 0.48, 8, 0, 0, Math.PI * 2); ctx.fill();
+      // Pilares de apoyo pixelados
+      ctx.fillStyle = 'rgba(18,14,20,0.78)';
+      ctx.fillRect(pl.x + 10, py + 10, 8, Math.max(4, pl.z - 8));
+      ctx.fillRect(pl.x + pl.w - 18, py + 10, 8, Math.max(4, pl.z - 8));
+      // Cuerpo y borde superior biselado
+      ctx.fillStyle = pal.side; ctx.fillRect(pl.x, py + 5, pl.w, 10);
+      ctx.fillStyle = pal.top; ctx.fillRect(pl.x, py - 2, pl.w, 8);
+      ctx.fillStyle = pal.trim; ctx.fillRect(pl.x + 2, py - 2, pl.w - 4, 2);
+      ctx.strokeStyle = '#09090d'; ctx.lineWidth = 1.5; ctx.strokeRect(pl.x, py - 2, pl.w, 17);
+      ctx.restore();
+    });
+  }
+
+  function drawCrate(ctx, cr) {
+    if (cr.broken) return;
+    const ox = cr.shake > 0 ? Math.sin(game.time * 65) * 2.5 : 0;
+    const cx = Math.round(cr.x + ox);
+    const cy = Math.round(cr.y - cr.z);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(cx, cy + 1, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#784821'; ctx.fillRect(cx - 12, cy - 22, 24, 22);
+    ctx.fillStyle = '#a06430'; ctx.fillRect(cx - 10, cy - 20, 20, 4);
+    ctx.fillStyle = '#3b2310'; ctx.fillRect(cx - 12, cy - 12, 24, 2); ctx.fillRect(cx - 1, cy - 22, 2, 22);
+    ctx.strokeStyle = cr.hp < cr.maxHp ? '#fbbf24' : '#18100a'; ctx.lineWidth = 1.5; ctx.strokeRect(cx - 12, cy - 22, 24, 22);
+    ctx.restore();
+  }
+
+  function drawPuzzle(ctx) {
+    if (!game.puzzle) return;
+    const { nodes, solved } = game.puzzle;
+    if (nodes.length === 2 && (nodes[0].lit || nodes[1].lit) && !solved) {
+      ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,0.28)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(nodes[0].x, nodes[0].y - nodes[0].z - 14); ctx.lineTo(nodes[1].x, nodes[1].y - nodes[1].z - 14); ctx.stroke(); ctx.restore();
+    }
+    nodes.forEach((nd) => {
+      const ny = Math.round(nd.y - nd.z);
+      const bob = Math.sin(game.time * 5 + nd.x) * 2;
+      ctx.save();
+      ctx.fillStyle = '#1f1b24'; ctx.fillRect(nd.x - 10, ny - 6, 20, 7);
+      ctx.strokeStyle = nd.lit ? '#7dd3fc' : '#64748b'; ctx.strokeRect(nd.x - 10, ny - 6, 20, 7);
+      if (nd.lit) {
+        const g = ctx.createRadialGradient(nd.x, ny - 16, 2, nd.x, ny - 16, 24);
+        g.addColorStop(0, 'rgba(56,189,248,0.68)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(nd.x - 24, ny - 40, 48, 48);
+      }
+      ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = nd.lit ? '#e0f2fe' : '#94a3b8';
+      ctx.fillText(nd.lit ? '◆' : '◇', nd.x, ny - 12 + bob);
+      ctx.restore();
+    });
   }
 
   function drawNpc(ctx, n) {
@@ -1665,6 +2011,17 @@
 
     drawBackground(ctx);
 
+    if (game.mode === 'combat' || game.mode === 'gameover') {
+      drawPlatforms(ctx);
+      drawPuzzle(ctx);
+    }
+
+    game.shockwaves.forEach((sw) => {
+      const a = Math.max(0, 1 - sw.r / sw.maxR);
+      ctx.save(); ctx.globalAlpha = a * 0.9; ctx.strokeStyle = sw.color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(sw.x, sw.y, sw.r, sw.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    });
+
     game.rings.forEach((r) => {
       const t = r.age / r.dur; ctx.save(); ctx.globalAlpha = 1 - t; ctx.strokeStyle = r.color; ctx.lineWidth = Math.max(1, 5 * (1 - t));
       ctx.beginPath(); ctx.ellipse(r.x, r.y, r.maxR * t, r.maxR * 0.48 * t, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -1678,12 +2035,17 @@
 
     game.pickups.forEach((pk) => {
       const bob = Math.sin(game.time * 6) * 2;
+      const pz = pk.z || 0;
       if (pk.kind === 'key') {
-        ctx.save(); ctx.translate(Math.round(pk.x), Math.round(pk.y - 12 + bob));
+        ctx.save(); ctx.translate(Math.round(pk.x), Math.round(pk.y - 12 - pz + bob));
         ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔑', 0, 4); ctx.restore();
+      } else if (pk.kind === 'orb') {
+        ctx.save(); ctx.translate(Math.round(pk.x), Math.round(pk.y - 12 - pz + bob));
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(7, 0); ctx.lineTo(0, 8); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-2, -3, 4, 4); ctx.restore();
       } else {
         const im = sprites[pk.kind === 'chest' ? 'chest' : 'gold_pile'];
-        if (im && im.complete && im.naturalWidth > 0) { const pw = 28; const ph = Math.round((im.height / im.width) * pw); ctx.drawImage(im, Math.round(pk.x - pw / 2), Math.round(pk.y - ph + bob), pw, ph); }
+        if (im && im.complete && im.naturalWidth > 0) { const pw = 28; const ph = Math.round((im.height / im.width) * pw); ctx.drawImage(im, Math.round(pk.x - pw / 2), Math.round(pk.y - ph - pz + bob), pw, ph); }
       }
     });
 
@@ -1693,6 +2055,7 @@
     if (game.mode === 'combat' || game.mode === 'gameover') {
       game.enemies.forEach((e) => drawList.push({ y: e.y, type: 'enemy', data: e }));
       game.cages.forEach((cg) => { if (!cg.opened) drawList.push({ y: cg.y, type: 'cage', data: cg }); });
+      game.crates.forEach((cr) => { if (!cr.broken) drawList.push({ y: cr.y, type: 'crate', data: cr }); });
     }
     if (game.mode !== 'title') game.squad.forEach((a, idx) => { if (a.alive) drawList.push({ y: a.y, type: 'ally', data: a, isPoss: idx === game.activeIdx }); });
     drawList.sort((a, b) => a.y - b.y);
@@ -1700,6 +2063,7 @@
     drawList.forEach((it) => {
       if (it.type === 'npc') drawNpc(ctx, it.data);
       else if (it.type === 'cage') drawCage(ctx, it.data);
+      else if (it.type === 'crate') drawCrate(ctx, it.data);
       else if (it.type === 'ally') drawAlly(ctx, it.data, it.isPoss);
       else {
         const e = it.data;
@@ -1783,6 +2147,24 @@
     update(dt); render(); game.rafId = requestAnimationFrame(loop);
   }
 
+  let lastResTxt = '';
+  function updateResourcePill(p) {
+    const resEl = document.getElementById('mgResourcePill');
+    if (!resEl || !p) return;
+    let txt; let col;
+    if (p.resType === 'arrows') {
+      txt = p.reloadTimer > 0 ? 'RECARGA...' : `🏹 ${p.res}/${p.maxRes}`;
+      col = p.reloadTimer > 0 ? '#fde047' : '#bef264';
+    } else if (p.resType === 'mana') {
+      txt = `💧 ${Math.round(p.res)} MP`;
+      col = p.res < 30 ? '#f87171' : '#7dd3fc';
+    } else {
+      txt = `🔥 ${Math.round(p.res)} FURIA`;
+      col = p.res >= 100 ? '#fde047' : '#fb923c';
+    }
+    if (txt !== lastResTxt) { lastResTxt = txt; resEl.textContent = txt; resEl.style.color = col; }
+  }
+
   function updateHud() {
     const p = getActiveAlly();
     const maxHp = p ? p.maxHp : 5;
@@ -1798,6 +2180,8 @@
     const hiEl = document.getElementById('mgHigh'); if (hiEl) hiEl.textContent = `${game.highScore}`;
     const comboEl = document.getElementById('mgCombo');
     if (comboEl) { const m = getComboMultiplier(); if (m > 1 && game.mode === 'combat') { comboEl.textContent = `x${m}`; comboEl.classList.remove('hidden'); } else comboEl.classList.add('hidden'); }
+    lastResTxt = '';
+    updateResourcePill(p);
     renderSquadBar();
   }
 
