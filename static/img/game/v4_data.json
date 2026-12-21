@@ -1,0 +1,573 @@
+{
+  "canvas": {
+    "w": 640,
+    "h": 360
+  },
+  "enemyCell": {
+    "w": 128,
+    "h": 96
+  },
+  "heroCell": {
+    "w": 128,
+    "h": 128
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Bosque Encantado",
+      "stages": [
+        {
+          "id": "F01_01",
+          "name": "Linde del Bosque",
+          "phase": 1,
+          "phaseName": "Bosque Encantado",
+          "type": "nivel",
+          "groundY": 279,
+          "src": "/static/img/game/stages/F01_01.webp"
+        },
+        {
+          "id": "F01_02",
+          "name": "Aldea Abandonada",
+          "phase": 1,
+          "phaseName": "Bosque Encantado",
+          "type": "nivel",
+          "groundY": 280,
+          "src": "/static/img/game/stages/F01_02.webp"
+        },
+        {
+          "id": "F01_03",
+          "name": "Paso del Barranco",
+          "phase": 1,
+          "phaseName": "Bosque Encantado",
+          "type": "nivel",
+          "groundY": 261,
+          "src": "/static/img/game/stages/F01_03.webp"
+        },
+        {
+          "id": "F01_04",
+          "name": "Arboleda Corrupta",
+          "phase": 1,
+          "phaseName": "Bosque Encantado",
+          "type": "nivel",
+          "groundY": 281,
+          "src": "/static/img/game/stages/F01_04.webp"
+        },
+        {
+          "id": "F01_05",
+          "name": "Santuario del Bosque",
+          "phase": 1,
+          "phaseName": "Bosque Encantado",
+          "type": "arena_jefe",
+          "groundY": 291,
+          "src": "/static/img/game/stages/F01_05.webp"
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Catacumbas Malditas",
+      "stages": [
+        {
+          "id": "F02_01",
+          "name": "Entrada del Panteon",
+          "phase": 2,
+          "phaseName": "Catacumbas Malditas",
+          "type": "nivel",
+          "groundY": 280,
+          "src": "/static/img/game/stages/F02_01.webp"
+        },
+        {
+          "id": "F02_02",
+          "name": "Galeria de los Sarcofagos",
+          "phase": 2,
+          "phaseName": "Catacumbas Malditas",
+          "type": "nivel",
+          "groundY": 270,
+          "src": "/static/img/game/stages/F02_02.webp"
+        },
+        {
+          "id": "F02_03",
+          "name": "Cripta Inundada",
+          "phase": 2,
+          "phaseName": "Catacumbas Malditas",
+          "type": "nivel",
+          "groundY": 244,
+          "src": "/static/img/game/stages/F02_03.webp"
+        },
+        {
+          "id": "F02_04",
+          "name": "Osario Prohibido",
+          "phase": 2,
+          "phaseName": "Catacumbas Malditas",
+          "type": "nivel",
+          "groundY": 276,
+          "src": "/static/img/game/stages/F02_04.webp"
+        },
+        {
+          "id": "F02_05",
+          "name": "Trono Sepulcral",
+          "phase": 2,
+          "phaseName": "Catacumbas Malditas",
+          "type": "arena_jefe",
+          "groundY": 279,
+          "src": "/static/img/game/stages/F02_05.webp"
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Pantano Corrupto",
+      "stages": [
+        {
+          "id": "F03_01",
+          "name": "Linde del Pantano",
+          "phase": 3,
+          "phaseName": "Pantano Corrupto",
+          "type": "nivel",
+          "groundY": 284,
+          "src": "/static/img/game/stages/F03_01.webp"
+        },
+        {
+          "id": "F03_02",
+          "name": "Pasarela de las Cienagas",
+          "phase": 3,
+          "phaseName": "Pantano Corrupto",
+          "type": "nivel",
+          "groundY": 251,
+          "src": "/static/img/game/stages/F03_02.webp"
+        },
+        {
+          "id": "F03_03",
+          "name": "Aldea Sumergida",
+          "phase": 3,
+          "phaseName": "Pantano Corrupto",
+          "type": "nivel",
+          "groundY": 275,
+          "src": "/static/img/game/stages/F03_03.webp"
+        },
+        {
+          "id": "F03_04",
+          "name": "Jardin de Esporas",
+          "phase": 3,
+          "phaseName": "Pantano Corrupto",
+          "type": "nivel",
+          "groundY": 289,
+          "src": "/static/img/game/stages/F03_04.webp"
+        },
+        {
+          "id": "F03_05",
+          "name": "Altar de la Cienaga",
+          "phase": 3,
+          "phaseName": "Pantano Corrupto",
+          "type": "arena_jefe",
+          "groundY": 264,
+          "src": "/static/img/game/stages/F03_05.webp"
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Cavernas del Abismo",
+      "stages": [
+        {
+          "id": "F04_01",
+          "name": "Boca de la Montana",
+          "phase": 4,
+          "phaseName": "Cavernas del Abismo",
+          "type": "nivel",
+          "groundY": 268,
+          "src": "/static/img/game/stages/F04_01.webp"
+        },
+        {
+          "id": "F04_02",
+          "name": "Mina Abandonada",
+          "phase": 4,
+          "phaseName": "Cavernas del Abismo",
+          "type": "nivel",
+          "groundY": 263,
+          "src": "/static/img/game/stages/F04_02.webp"
+        },
+        {
+          "id": "F04_03",
+          "name": "Gruta de Cristales",
+          "phase": 4,
+          "phaseName": "Cavernas del Abismo",
+          "type": "nivel",
+          "groundY": 269,
+          "src": "/static/img/game/stages/F04_03.webp"
+        },
+        {
+          "id": "F04_04",
+          "name": "Puente de Basalto",
+          "phase": 4,
+          "phaseName": "Cavernas del Abismo",
+          "type": "nivel",
+          "groundY": 239,
+          "src": "/static/img/game/stages/F04_04.webp"
+        },
+        {
+          "id": "F04_05",
+          "name": "Forja del Abismo",
+          "phase": 4,
+          "phaseName": "Cavernas del Abismo",
+          "type": "arena_jefe",
+          "groundY": 274,
+          "src": "/static/img/game/stages/F04_05.webp"
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Fortaleza del Dragon",
+      "stages": [
+        {
+          "id": "F05_01",
+          "name": "Marcha a la Fortaleza",
+          "phase": 5,
+          "phaseName": "Fortaleza del Dragon",
+          "type": "nivel",
+          "groundY": 291,
+          "src": "/static/img/game/stages/F05_01.webp"
+        },
+        {
+          "id": "F05_02",
+          "name": "Puerta de la Ciudadela",
+          "phase": 5,
+          "phaseName": "Fortaleza del Dragon",
+          "type": "nivel",
+          "groundY": 302,
+          "src": "/static/img/game/stages/F05_02.webp"
+        },
+        {
+          "id": "F05_03",
+          "name": "Galeria de los Guardianes",
+          "phase": 5,
+          "phaseName": "Fortaleza del Dragon",
+          "type": "nivel",
+          "groundY": 287,
+          "src": "/static/img/game/stages/F05_03.webp"
+        },
+        {
+          "id": "F05_04",
+          "name": "Salon del Trono Carmesi",
+          "phase": 5,
+          "phaseName": "Fortaleza del Dragon",
+          "type": "nivel",
+          "groundY": 255,
+          "src": "/static/img/game/stages/F05_04.webp"
+        },
+        {
+          "id": "F05_05",
+          "name": "Aguja del Dragon",
+          "phase": 5,
+          "phaseName": "Fortaleza del Dragon",
+          "type": "arena_jefe",
+          "groundY": 284,
+          "src": "/static/img/game/stages/F05_05.webp"
+        }
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "id": "knight_crimson",
+      "name": "Caballero Carmesí",
+      "classKey": "knight_crimson",
+      "variant": "A",
+      "role": "Vanguardia clásica",
+      "skill": "Martillo de Guerra",
+      "skillDesc": "Empuña un martillo pesado con ondas de choque durante 6s",
+      "portrait": "/static/img/game/knight_idle.png",
+      "sheet": "/static/img/game/knight_sword.png",
+      "isLegacy": true
+    },
+    {
+      "id": "01_arcanista_A",
+      "name": "Arcanista glacial A",
+      "classKey": "01_arcanista",
+      "variant": "A",
+      "role": "Daño a distancia",
+      "skill": "Tormenta glacial",
+      "skillDesc": "Ralentiza enemigos con un estallido de hielo",
+      "portrait": "/static/img/game/portraits/01_arcanista_A.webp",
+      "sheet": "/static/img/game/heroes/01_arcanista_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "01_arcanista_B",
+      "name": "Arcanista glacial B",
+      "classKey": "01_arcanista",
+      "variant": "B",
+      "role": "Daño a distancia",
+      "skill": "Tormenta glacial",
+      "skillDesc": "Ralentiza enemigos con un estallido de hielo",
+      "portrait": "/static/img/game/portraits/01_arcanista_B.webp",
+      "sheet": "/static/img/game/heroes/01_arcanista_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "02_druida_A",
+      "name": "Druida del bosque A",
+      "classKey": "02_druida",
+      "variant": "A",
+      "role": "Control y apoyo",
+      "skill": "Raíces ancestrales",
+      "skillDesc": "Inmoviliza a los enemigos próximos",
+      "portrait": "/static/img/game/portraits/02_druida_A.webp",
+      "sheet": "/static/img/game/heroes/02_druida_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "02_druida_B",
+      "name": "Druida del bosque B",
+      "classKey": "02_druida",
+      "variant": "B",
+      "role": "Control y apoyo",
+      "skill": "Raíces ancestrales",
+      "skillDesc": "Inmoviliza a los enemigos próximos",
+      "portrait": "/static/img/game/portraits/02_druida_B.webp",
+      "sheet": "/static/img/game/heroes/02_druida_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "03_piromante_A",
+      "name": "Piromante solar A",
+      "classKey": "03_piromante",
+      "variant": "A",
+      "role": "Daño mágico en área",
+      "skill": "Llamarada solar",
+      "skillDesc": "Inflige daño en área y una quemadura temporal",
+      "portrait": "/static/img/game/portraits/03_piromante_A.webp",
+      "sheet": "/static/img/game/heroes/03_piromante_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "03_piromante_B",
+      "name": "Piromante solar B",
+      "classKey": "03_piromante",
+      "variant": "B",
+      "role": "Daño mágico en área",
+      "skill": "Llamarada solar",
+      "skillDesc": "Inflige daño en área y una quemadura temporal",
+      "portrait": "/static/img/game/portraits/03_piromante_B.webp",
+      "sheet": "/static/img/game/heroes/03_piromante_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "04_ocultista_A",
+      "name": "Ocultista carmesí A",
+      "classKey": "04_ocultista",
+      "variant": "A",
+      "role": "Daño y debilitamiento",
+      "skill": "Pacto carmesí",
+      "skillDesc": "Marca enemigos y aumenta el daño mágico que reciben",
+      "portrait": "/static/img/game/portraits/04_ocultista_A.webp",
+      "sheet": "/static/img/game/heroes/04_ocultista_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "04_ocultista_B",
+      "name": "Ocultista carmesí B",
+      "classKey": "04_ocultista",
+      "variant": "B",
+      "role": "Daño y debilitamiento",
+      "skill": "Pacto carmesí",
+      "skillDesc": "Marca enemigos y aumenta el daño mágico que reciben",
+      "portrait": "/static/img/game/portraits/04_ocultista_B.webp",
+      "sheet": "/static/img/game/heroes/04_ocultista_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "05_guardabosques_A",
+      "name": "Guardabosques A",
+      "classKey": "05_guardabosques",
+      "variant": "A",
+      "role": "Daño físico a distancia",
+      "skill": "Lluvia de flechas",
+      "skillDesc": "Dispara una ráfaga contra varios enemigos",
+      "portrait": "/static/img/game/portraits/05_guardabosques_A.webp",
+      "sheet": "/static/img/game/heroes/05_guardabosques_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "05_guardabosques_B",
+      "name": "Guardabosques B",
+      "classKey": "05_guardabosques",
+      "variant": "B",
+      "role": "Daño físico a distancia",
+      "skill": "Lluvia de flechas",
+      "skillDesc": "Dispara una ráfaga contra varios enemigos",
+      "portrait": "/static/img/game/portraits/05_guardabosques_B.webp",
+      "sheet": "/static/img/game/heroes/05_guardabosques_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "06_sombra_A",
+      "name": "Sombra de acero A",
+      "classKey": "06_sombra",
+      "variant": "A",
+      "role": "Movilidad y daño crítico",
+      "skill": "Paso umbrío",
+      "skillDesc": "Se desplaza rápidamente y golpea al objetivo",
+      "portrait": "/static/img/game/portraits/06_sombra_A.webp",
+      "sheet": "/static/img/game/heroes/06_sombra_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "06_sombra_B",
+      "name": "Sombra de acero B",
+      "classKey": "06_sombra",
+      "variant": "B",
+      "role": "Movilidad y daño crítico",
+      "skill": "Paso umbrío",
+      "skillDesc": "Se desplaza rápidamente y golpea al objetivo",
+      "portrait": "/static/img/game/portraits/06_sombra_B.webp",
+      "sheet": "/static/img/game/heroes/06_sombra_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "07_monje_A",
+      "name": "Monje del puño A",
+      "classKey": "07_monje",
+      "variant": "A",
+      "role": "Cuerpo a cuerpo veloz",
+      "skill": "Onda de Ki",
+      "skillDesc": "Lanza una onda de impacto a corta distancia",
+      "portrait": "/static/img/game/portraits/07_monje_A.webp",
+      "sheet": "/static/img/game/heroes/07_monje_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "07_monje_B",
+      "name": "Monje del puño B",
+      "classKey": "07_monje",
+      "variant": "B",
+      "role": "Cuerpo a cuerpo veloz",
+      "skill": "Onda de Ki",
+      "skillDesc": "Lanza una onda de impacto a corta distancia",
+      "portrait": "/static/img/game/portraits/07_monje_B.webp",
+      "sheet": "/static/img/game/heroes/07_monje_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "08_orco_duelista_A",
+      "name": "Orco duelista A",
+      "classKey": "08_orco_duelista",
+      "variant": "A",
+      "role": "Daño cuerpo a cuerpo sostenido",
+      "skill": "Corte de guerra",
+      "skillDesc": "Golpea varios enemigos cercanos con un tajo amplio",
+      "portrait": "/static/img/game/portraits/08_orco_duelista_A.webp",
+      "sheet": "/static/img/game/heroes/08_orco_duelista_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "08_orco_duelista_B",
+      "name": "Orco duelista B",
+      "classKey": "08_orco_duelista",
+      "variant": "B",
+      "role": "Daño cuerpo a cuerpo sostenido",
+      "skill": "Corte de guerra",
+      "skillDesc": "Golpea varios enemigos cercanos con un tajo amplio",
+      "portrait": "/static/img/game/portraits/08_orco_duelista_B.webp",
+      "sheet": "/static/img/game/heroes/08_orco_duelista_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "09_barbaro_A",
+      "name": "Bárbaro de la montaña A",
+      "classKey": "09_barbaro",
+      "variant": "A",
+      "role": "Daño de impacto",
+      "skill": "Golpe sísmico",
+      "skillDesc": "Aturde temporalmente enemigos en un radio cercano",
+      "portrait": "/static/img/game/portraits/09_barbaro_A.webp",
+      "sheet": "/static/img/game/heroes/09_barbaro_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "09_barbaro_B",
+      "name": "Bárbaro de la montaña B",
+      "classKey": "09_barbaro",
+      "variant": "B",
+      "role": "Daño de impacto",
+      "skill": "Golpe sísmico",
+      "skillDesc": "Aturde temporalmente enemigos en un radio cercano",
+      "portrait": "/static/img/game/portraits/09_barbaro_B.webp",
+      "sheet": "/static/img/game/heroes/09_barbaro_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "10_paladin_A",
+      "name": "Paladín juramentado A",
+      "classKey": "10_paladin",
+      "variant": "A",
+      "role": "Tanque y defensa",
+      "skill": "Bastión radiante",
+      "skillDesc": "Reduce el daño recibido durante un intervalo",
+      "portrait": "/static/img/game/portraits/10_paladin_A.webp",
+      "sheet": "/static/img/game/heroes/10_paladin_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "10_paladin_B",
+      "name": "Paladín juramentado B",
+      "classKey": "10_paladin",
+      "variant": "B",
+      "role": "Tanque y defensa",
+      "skill": "Bastión radiante",
+      "skillDesc": "Reduce el daño recibido durante un intervalo",
+      "portrait": "/static/img/game/portraits/10_paladin_B.webp",
+      "sheet": "/static/img/game/heroes/10_paladin_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "11_orco_conquistador_A",
+      "name": "Orco conquistador A",
+      "classKey": "11_orco_conquistador",
+      "variant": "A",
+      "role": "Tanque ofensivo",
+      "skill": "Embestida de hierro",
+      "skillDesc": "Carga hacia adelante y desplaza enemigos",
+      "portrait": "/static/img/game/portraits/11_orco_conquistador_A.webp",
+      "sheet": "/static/img/game/heroes/11_orco_conquistador_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "11_orco_conquistador_B",
+      "name": "Orco conquistador B",
+      "classKey": "11_orco_conquistador",
+      "variant": "B",
+      "role": "Tanque ofensivo",
+      "skill": "Embestida de hierro",
+      "skillDesc": "Carga hacia adelante y desplaza enemigos",
+      "portrait": "/static/img/game/portraits/11_orco_conquistador_B.webp",
+      "sheet": "/static/img/game/heroes/11_orco_conquistador_B.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "12_enano_defensor_A",
+      "name": "Enano defensor A",
+      "classKey": "12_enano_defensor",
+      "variant": "A",
+      "role": "Defensa y control",
+      "skill": "Muro rúnico",
+      "skillDesc": "Bloquea ataques frontales y causa retroceso",
+      "portrait": "/static/img/game/portraits/12_enano_defensor_A.webp",
+      "sheet": "/static/img/game/heroes/12_enano_defensor_A.webp",
+      "isLegacy": false
+    },
+    {
+      "id": "12_enano_defensor_B",
+      "name": "Enano defensor B",
+      "classKey": "12_enano_defensor",
+      "variant": "B",
+      "role": "Defensa y control",
+      "skill": "Muro rúnico",
+      "skillDesc": "Bloquea ataques frontales y causa retroceso",
+      "portrait": "/static/img/game/portraits/12_enano_defensor_B.webp",
+      "sheet": "/static/img/game/heroes/12_enano_defensor_B.webp",
+      "isLegacy": false
+    }
+  ]
+}

@@ -507,27 +507,75 @@ body.crt-disabled .crt-overlay {
   box-shadow: 1px 1px 0 0 #040406;
 }
 
-/* ==================== MINI-GAME FLOTANTE: CABALLEROS VS DEMONIOS ==================== */
-.floating-game-btn {
-  background: linear-gradient(135deg, #450a0a 0%, #991b1b 55%, #b45309 100%);
-  border: 2px solid #fbbf24;
-  box-shadow:
-    0 0 0 2px #050507,
-    0 0 22px rgba(251, 191, 36, 0.35),
-    4px 4px 0 0 rgba(0, 0, 0, 0.9);
-  animation: gameBtnPulse 3.2s ease-in-out infinite;
-  transition: transform 0.16s ease, box-shadow 0.2s ease;
+/* ==================== BOTÓN GRIMORIO + TRANSICIÓN DE LIBRO ==================== */
+.grimoire-fab {
+  width: 84px;
+  height: 65px;
+  background-color: transparent;
+  background-image: url('/static/img/game/ui/grimoire_normal.webp');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  border: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px rgba(185, 28, 28, 0.42));
+  animation: grimoireFloat 3.4s ease-in-out infinite;
+  transition: transform 0.16s ease, filter 0.18s ease;
 }
-.floating-game-btn:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow:
-    0 0 0 2px #050507,
-    0 0 28px rgba(251, 191, 36, 0.65),
-    5px 5px 0 0 #050507;
+.grimoire-fab:hover {
+  background-image: url('/static/img/game/ui/grimoire_hover.webp');
+  transform: translateY(-4px) scale(1.07);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.65));
+}
+.grimoire-fab:active {
+  background-image: url('/static/img/game/ui/grimoire_pressed.webp');
+  transform: translateY(1px) scale(0.96);
+}
+@media (min-width: 640px) {
+  .grimoire-fab {
+    width: 104px;
+    height: 80px;
+  }
+}
+@media (min-width: 1024px) {
+  .grimoire-fab {
+    width: 118px;
+    height: 91px;
+  }
+}
+@keyframes grimoireFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
 }
 @keyframes gameBtnPulse {
-  0%, 100% { box-shadow: 0 0 0 2px #050507, 0 0 18px rgba(239, 68, 68, 0.38), 4px 4px 0 0 rgba(0, 0, 0, 0.9); }
-  50% { box-shadow: 0 0 0 2px #050507, 0 0 26px rgba(251, 191, 36, 0.62), 4px 4px 0 0 rgba(0, 0, 0, 0.9); }
+  0%, 100% { box-shadow: 0 0 0 2px #050507, 0 0 14px rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 0 2px #050507, 0 0 24px rgba(251, 191, 36, 0.65); }
+}
+
+.grimoire-stage-canvas {
+  width: min(78vw, 76dvh, 384px);
+  height: min(78vw, 76dvh, 384px);
+  filter: drop-shadow(0 0 28px rgba(212, 158, 79, 0.45)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.92));
+}
+.grimoire-intro-caption {
+  text-shadow: 0 2px 0 #171313, 0 0 12px rgba(212, 158, 79, 0.55);
+  animation: gameBtnPulse 1.4s ease-in-out infinite;
+}
+.grimoire-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #fffef0 0%, #fde047 38%, rgba(185, 28, 28, 0.65) 85%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.grimoire-flash.is-active {
+  opacity: 1;
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .grimoire-intro-caption {
+    display: none;
+  }
 }
 
 /* Joystick Virtual 360° Móvil */
@@ -611,28 +659,477 @@ body.crt-disabled .crt-overlay {
   animation: mgHpShake 0.28s ease-out;
 }
 
-.mg-action-btn {
-  min-width: 118px;
-  height: 46px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  touch-action: none;
-  border: 2px solid;
-  box-shadow: 3px 3px 0 0 #050507;
+/* ==================== ESTILO BLASPHEMOUS DARK GOTHIC (v5) ==================== */
+.mg-gothic-shell {
+  background: #07060a;
+  border: 2px solid #6e5230;
+  box-shadow:
+    0 0 0 2px #040305,
+    0 0 0 4px #2a1e16,
+    0 0 36px rgba(120, 20, 20, 0.35),
+    0 18px 48px rgba(0, 0, 0, 0.92);
 }
-.mg-attack-btn {
-  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-  border-color: #fca5a5;
+
+.mg-hud {
+  background: linear-gradient(180deg, #161015 0%, #0b080c 100%);
+  border-bottom: 2px solid #594127;
+  box-shadow: inset 0 -1px 0 rgba(212, 158, 79, 0.25);
+}
+
+.mg-hud-pill {
+  background: #140f16;
+  border: 1px solid #4a3929;
+  color: #f0dfc0;
+  text-shadow: 0 1px 0 #171313;
+}
+
+.mg-hud-icon-btn {
+  width: 28px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a141c;
+  border: 1px solid #6e5230;
+  color: #f0dfc0;
+  font-size: 11px;
+  text-shadow: 0 1px 0 #171313;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.mg-hud-icon-btn:hover {
+  border-color: #d49e4f;
+  background: #2b1f25;
+}
+.mg-hud-close {
+  background: #3d0f12;
+  border-color: #9e2a2f;
+}
+.mg-hud-close:hover {
+  background: #6e1419;
+  border-color: #f0dfc0;
+}
+
+.mg-kbd {
+  padding: 0 4px;
+  background: #171218;
+  border: 1px solid #5e472d;
+  color: #f0dfc0;
+}
+
+.mg-dialogue-frame {
+  background: linear-gradient(180deg, rgba(19, 14, 21, 0.96) 0%, rgba(10, 7, 12, 0.98) 100%);
+  border: 2px solid #b88c4a;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 223, 192, 0.12),
+    0 0 0 2px #050406,
+    0 8px 28px rgba(0, 0, 0, 0.9);
+}
+
+.mg-plate-btn {
+  color: #f0dfc0;
+  text-shadow: 0 1px 2px #171313;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border: 0;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.mg-plate-btn:hover {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+.mg-plate-btn:active {
+  transform: translateY(1px);
+}
+.mg-plate-red { background-image: url('/static/img/game/ui/plate_red.webp'); }
+.mg-plate-steel { background-image: url('/static/img/game/ui/plate_steel.webp'); }
+.mg-plate-bronze { background-image: url('/static/img/game/ui/plate_bronze.webp'); }
+.mg-plate-purple { background-image: url('/static/img/game/ui/plate_purple.webp'); }
+
+/* Filtros y tarjetas inteligentes del Selector de 13 Arquetipos */
+.mg-filter-pill {
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  background: #140f17;
+  border: 1px solid #4a3a29;
+  color: #c8b9a6;
+  white-space: nowrap;
+}
+.mg-filter-pill.is-active,
+.mg-filter-pill:hover {
+  border-color: #d49e4f;
+  background: #2b1d1c;
+  color: #f0dfc0;
+}
+
+.mg-class-card {
+  background: linear-gradient(180deg, #161119 0%, #0d0a10 100%);
+  border: 2px solid #3c2f24;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+.mg-class-card:hover {
+  border-color: #a6824e;
+  transform: translateY(-1px);
+}
+.mg-class-card.is-selected {
+  border-color: #e8c37a;
+  background: linear-gradient(180deg, #24191b 0%, #120c10 100%);
+  box-shadow: 0 0 14px rgba(212, 158, 79, 0.3);
+}
+
+.mg-var-btn {
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  background: #120d15;
+  border: 1px solid #4a3b2c;
+  color: #c8b9a6;
+}
+.mg-var-btn.is-active {
+  background: #7f1d1d;
+  border-color: #f0dfc0;
   color: #ffffff;
 }
-.mg-dash-btn {
-  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
-  border-color: #7dd3fc;
-  color: #e0f2fe;
+
+/* Botones de respuesta dentro del diálogo RPG */
+.mg-dlg-btn {
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+  padding: 5px 10px;
+  background: #1a141f;
+  border: 1px solid #6e5230;
+  color: #f0dfc0;
+  text-shadow: 0 1px 0 #171313;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
-.mg-action-btn.is-pressed {
-  filter: brightness(1.25);
-  transform: translate(1px, 1px);
+.mg-dlg-btn:hover {
+  background: #2f2328;
+  border-color: #e8c37a;
+  color: #fff6de;
+}
+.mg-dlg-btn.is-primary {
+  background: #6b1418;
+  border-color: #d49e4f;
+  color: #fff6de;
+}
+.mg-dlg-btn.is-primary:hover {
+  background: #8f1d22;
+  border-color: #f0dfc0;
+}
+
+/* ==================== CONTROLES TÁCTILES SOLO-ICONO (MULTI-DISPOSITIVO) ==================== */
+.mg-controls-bar {
+  display: flex;
+  background: linear-gradient(180deg, #0b080d 0%, #060408 100%);
+  border-top: 2px solid #4a3927;
+}
+
+/* Ocultar controles táctiles en PC con ratón/teclado */
+@media (pointer: fine) and (min-width: 1024px) {
+  .mg-controls-bar {
+    display: none !important;
+  }
+}
+
+/* Arco ergonómico de pulgar (solo iconos, cero texto invasivo) */
+.mg-thumb-arc {
+  position: relative;
+  width: 174px;
+  height: 118px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.mg-ico-btn {
+  position: absolute;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.78;
+  transition: transform 0.08s ease, opacity 0.12s ease, filter 0.12s ease;
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.78),
+    0 0 0 2px #050406,
+    0 3px 10px rgba(0, 0, 0, 0.85);
+}
+.mg-ico-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.mg-ico-btn.is-pressed {
+  opacity: 1;
+  transform: scale(0.92);
+  filter: brightness(1.3);
+}
+.mg-ico-btn.is-cooldown {
+  opacity: 0.34;
+  filter: grayscale(0.65);
+}
+
+/* Posiciones en arco natural alrededor del pulgar derecho */
+.mg-ico-attack {
+  width: 64px;
+  height: 64px;
+  right: 4px;
+  bottom: 4px;
+  background: radial-gradient(circle at 35% 30%, #6b151a 0%, #2d090b 72%);
+  border: 2px solid #d49e4f;
+  padding: 9px;
+}
+.mg-ico-jump {
+  width: 48px;
+  height: 48px;
+  right: 76px;
+  bottom: 2px;
+  background: radial-gradient(circle at 35% 30%, #263d28 0%, #0f1a11 72%);
+  border: 2px solid #9db87c;
+}
+.mg-ico-block {
+  width: 48px;
+  height: 48px;
+  right: 68px;
+  bottom: 58px;
+  background: radial-gradient(circle at 35% 30%, #2b323d 0%, #111419 72%);
+  border: 2px solid #c2ccd6;
+}
+.mg-ico-special {
+  width: 48px;
+  height: 48px;
+  right: 12px;
+  bottom: 72px;
+  background: radial-gradient(circle at 35% 30%, #442159 0%, #1a0b24 72%);
+  border: 2px solid #c084fc;
+}
+.mg-ico-dash {
+  width: 42px;
+  height: 42px;
+  right: 128px;
+  bottom: 34px;
+  background: radial-gradient(circle at 35% 30%, #173a54 0%, #091824 72%);
+  border: 2px solid #7dd3fc;
+}
+.mg-ico-talk {
+  width: 50px;
+  height: 50px;
+  right: 122px;
+  bottom: 64px;
+  background: radial-gradient(circle at 35% 30%, #6b4314 0%, #2b1a07 72%);
+  border: 2px solid #f0dfc0;
+  opacity: 0.96;
+  animation: gameBtnPulse 1.8s ease-in-out infinite;
+}
+.mg-ico-spirit {
+  width: 44px;
+  height: 44px;
+  right: 128px;
+  bottom: 84px;
+  background: radial-gradient(circle at 35% 30%, #0e7490 0%, #082f49 76%);
+  border: 2px solid #67e8f9;
+  box-shadow:
+    inset 0 0 12px rgba(34, 211, 238, 0.35),
+    0 0 0 2px #050406,
+    0 0 12px rgba(34, 211, 238, 0.55);
+  opacity: 0.92;
+}
+
+/* Barra flotante de Escuadrón (Aliados reclutados) */
+.mg-squad-slot {
+  position: relative;
+  width: 34px;
+  height: 38px;
+  padding: 2px;
+  background: rgba(14, 11, 20, 0.86);
+  border: 1px solid #5e472d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.mg-squad-slot img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.mg-squad-slot .mg-sq-hp {
+  width: 100%;
+  height: 3px;
+  background: #09090d;
+  overflow: hidden;
+}
+.mg-squad-slot .mg-sq-hp > i {
+  display: block;
+  height: 100%;
+  background: #4ade80;
+}
+.mg-squad-slot.is-possessed {
+  border: 2px solid #67e8f9;
+  background: rgba(8, 47, 73, 0.9);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+  transform: scale(1.08);
+}
+.mg-squad-slot.is-possessed .mg-sq-hp > i {
+  background: #facc15;
+}
+.mg-squad-slot.is-down {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+
+/* ==================== TABLETAS TÁCTILES (controles flotantes sobre arena) ==================== */
+@media (pointer: coarse) and (min-width: 768px) {
+  .mg-controls-bar {
+    position: absolute;
+    inset: 42px 0 0 0;
+    pointer-events: none;
+    background: transparent !important;
+    border: 0 !important;
+    align-items: flex-end;
+    padding: 0 22px 18px 22px;
+    z-index: 25;
+  }
+  .mg-controls-bar .mg-joy-base {
+    pointer-events: auto;
+    opacity: 0.74;
+  }
+  .mg-controls-bar .mg-joy-base.is-active {
+    opacity: 1;
+  }
+  #miniGameModal.mg-in-menu .mg-controls-bar,
+  #miniGameModal.mg-in-dialogue .mg-controls-bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ==================== MODO CONSOLA PORTÁTIL: MÓVIL HORIZONTAL ==================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .mg-modal {
+    padding: 0 !important;
+  }
+  .mg-shell {
+    width: 100vw;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    position: relative;
+  }
+  .mg-hud {
+    padding: 2px max(10px, env(safe-area-inset-right)) 2px max(10px, env(safe-area-inset-left));
+    min-height: 32px;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  #mgHeroPortrait {
+    width: 22px;
+    height: 22px;
+  }
+  #mgHpBarImg {
+    height: 18px;
+  }
+  #mgAudioBtnImg {
+    height: 20px;
+  }
+  .mg-hud-icon-btn {
+    width: 24px;
+    height: 22px;
+    font-size: 10px;
+  }
+  .mg-stage {
+    padding: 0 !important;
+    position: relative;
+  }
+  .mg-canvas {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: 100%;
+    border-width: 1px;
+  }
+  .mg-dialogue {
+    bottom: 6px !important;
+    max-width: 540px !important;
+  }
+  .mg-controls-bar {
+    display: flex !important;
+    position: absolute;
+    inset: 32px 0 0 0;
+    pointer-events: none;
+    background: transparent !important;
+    border: 0 !important;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    z-index: 25;
+    transition: opacity 0.16s ease;
+  }
+  #miniGameModal.mg-in-menu .mg-controls-bar,
+  #miniGameModal.mg-in-dialogue .mg-controls-bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mg-joy-base {
+    pointer-events: auto;
+    width: 94px;
+    height: 94px;
+    opacity: 0.72;
+    backdrop-filter: blur(2px);
+  }
+  .mg-joy-base.is-active {
+    opacity: 1;
+  }
+  .mg-joy-knob {
+    width: 38px;
+    height: 38px;
+  }
+  .mg-thumb-arc {
+    width: 162px;
+    height: 112px;
+  }
+  .mg-ico-btn {
+    opacity: 0.74;
+  }
+  .mg-ico-attack { width: 58px; height: 58px; }
+  .mg-ico-jump { width: 44px; height: 44px; right: 70px; bottom: 2px; }
+  .mg-ico-block { width: 44px; height: 44px; right: 62px; bottom: 54px; }
+  .mg-ico-special { width: 44px; height: 44px; right: 10px; bottom: 66px; }
+  .mg-ico-dash { width: 40px; height: 40px; right: 116px; bottom: 30px; }
+  .mg-ico-spirit { width: 40px; height: 40px; right: 116px; bottom: 76px; }
+  .mg-squad-slot { width: 30px; height: 34px; }
+  .mg-squad-slot img { width: 22px; height: 22px; }
+  .mg-overlay {
+    gap: 5px;
+    padding: 8px 16px;
+    z-index: 35;
+  }
+  .mg-overlay-vs {
+    transform: scale(0.7);
+    margin-bottom: -6px;
+  }
+  #mgOverlayTitle {
+    font-size: 13px !important;
+  }
+  #mgOverlaySub {
+    font-size: 11px !important;
+  }
+  .mg-overlay-btn img {
+    width: 146px !important;
+  }
+  .mg-pc-hint {
+    display: none !important;
+  }
 }

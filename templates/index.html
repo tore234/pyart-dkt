@@ -736,41 +736,77 @@
     </div>
   </footer>
 
-  <!-- ================= BOTÓN FLOTANTE MINI-GAME ================= -->
+  <!-- ================= BOTÓN FLOTANTE GRIMORIO MINI-GAME ================= -->
   <button
     type="button"
     id="floatingGameBtn"
-    onclick="window.PyArtGame.open()"
-    aria-label="Jugar Caballeros vs Demonios"
-    title="Jugar mini-game Pixel Medieval: Caballeros vs Demonios"
-    class="floating-game-btn fixed bottom-5 right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 text-xs font-silk uppercase tracking-wider text-amber-100"
+    onclick="window.PyArtGame.openWithGrimoire()"
+    aria-label="Abrir Grimorio y jugar Ánima Errante"
+    title="Abrir el Grimorio — Jugar Ánima Errante"
+    class="grimoire-fab fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 focus:outline-none"
   >
-    <img src="/static/img/game/knight_idle.png" alt="" class="pixelated w-7 h-8 object-contain" />
-    <span>⚔ JUGAR</span>
+    <span class="sr-only">JUGAR</span>
   </button>
 
-  <!-- ================= MODAL MINI-GAME: CABALLEROS VS DEMONIOS ================= -->
+  <!-- ================= OVERLAY TRANSICIÓN GRIMORIO (ABRIR LIBRO) ================= -->
+  <div
+    id="grimoireIntroOverlay"
+    onclick="window.PyArtGame.skipGrimoire()"
+    class="hidden fixed inset-0 z-[60] bg-black/94 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4 select-none cursor-pointer"
+    role="status"
+    aria-label="Abriendo el Grimorio"
+  >
+    <canvas id="grimoireCanvas" width="192" height="192" class="pixelated grimoire-stage-canvas"></canvas>
+    <p class="grimoire-intro-caption font-silk text-xs sm:text-sm text-[#f0dfc0] tracking-widest uppercase">Abriendo el Grimorio...</p>
+    <div id="grimoireFlash" class="grimoire-flash pointer-events-none"></div>
+  </div>
+
+  <!-- ================= MODAL MINI-GAME: CABALLEROS VS DEMONIOS v5 (BLASPHEMOUS UI) ================= -->
   <div
     id="miniGameModal"
-    class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
+    class="mg-modal hidden fixed inset-0 z-50 bg-black/94 backdrop-blur-sm flex items-center justify-center p-0 sm:p-3"
     role="dialog"
     aria-modal="true"
     aria-label="Mini-game Caballeros vs Demonios"
   >
-    <div class="pixel-box w-full max-w-3xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[95vh] flex flex-col overflow-hidden bg-[#0b0b12]">
-      <!-- HUD Superior -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#07070b] border-b border-[#242436] shrink-0">
-        <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-silk">
-          <div class="flex items-center gap-1.5" aria-label="Vida del caballero">
-            <img id="mgHpBarImg" src="/static/img/game/hp_bar_5.png" alt="Vida 5/5" class="pixelated h-6 sm:h-7 w-auto object-contain" />
-            <span id="mgHp" class="text-[10px] sm:text-xs font-mono-code text-red-300">5/5</span>
+    <div class="mg-shell mg-gothic-shell relative w-full max-w-5xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[95vh] flex flex-col overflow-hidden">
+      <!-- HUD Superior estilo Blasphemous -->
+      <div class="mg-hud flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs font-silk min-w-0">
+          <!-- Retrato del héroe activo + selector rápido -->
+          <button
+            type="button"
+            id="mgHeroBtn"
+            onclick="window.PyArtGame.openHeroSelect()"
+            class="mg-hud-pill flex items-center gap-1.5 px-1 py-0.5 transition-colors shrink-0"
+            title="Cambiar héroe (H)"
+            aria-label="Elegir héroe"
+          >
+            <img id="mgHeroPortrait" src="/static/img/game/knight_idle.png" alt="Héroe" class="pixelated w-6 h-6 sm:w-7 sm:h-7 object-contain bg-black/50" />
+            <span class="hidden md:inline text-[10px] text-[#f0dfc0]">HÉROE</span>
+          </button>
+
+          <div class="flex items-center gap-1 shrink-0" aria-label="Vida del héroe">
+            <img id="mgHpBarImg" src="/static/img/game/hp_bar_5.png" alt="Vida 5/5" class="pixelated h-5 sm:h-6 w-auto object-contain" />
+            <span id="mgHp" class="text-[10px] sm:text-xs font-mono-code text-[#f0dfc0]">5/5</span>
           </div>
-          <span id="mgWave" class="text-amber-300 px-2 py-0.5 bg-[#14141f] border border-[#2b2b3f]">OLEADA 1</span>
-          <span class="text-gray-300">PTS: <strong id="mgScore" class="text-white">0</strong></span>
-          <span id="mgCombo" class="hidden px-1.5 py-0.5 bg-amber-950/80 border border-amber-400 text-amber-300 font-bold text-[10px]">x2</span>
-          <span class="hidden sm:inline text-cyan-300">MAX: <strong id="mgHigh">0</strong></span>
+
+          <span id="mgStageLabel" class="mg-hud-pill text-[#e8c37a] px-1.5 sm:px-2 py-0.5 truncate max-w-[115px] sm:max-w-[220px]">F1 · SANTUARIO</span>
+          <span id="mgMusicMood" class="hidden sm:inline mg-hud-pill text-[#c9b4d8] px-1.5 py-0.5 shrink-0">♪ PAZ</span>
+          <span class="text-[#c8b9a6] shrink-0">PTS:<strong id="mgScore" class="text-[#f0dfc0] ml-0.5">0</strong></span>
+          <span id="mgCombo" class="hidden px-1.5 py-0.5 bg-[#4a1212] border border-[#d49e4f] text-[#f5d68e] font-bold text-[10px] shrink-0">x2</span>
+          <span class="hidden lg:inline text-[#a8c5d9] shrink-0">MAX:<strong id="mgHigh" class="ml-0.5">0</strong></span>
         </div>
-        <div class="flex items-center gap-2">
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="mgCampBtn"
+            onclick="window.PyArtGame.enterHub()"
+            class="mg-hud-icon-btn"
+            title="Volver al Santuario (NPCs y Cambio de Héroe)"
+            aria-label="Ir al Santuario"
+          >🏕</button>
           <button
             type="button"
             onclick="window.PyArtGame.toggleAudio()"
@@ -778,56 +814,122 @@
             title="Activar/Silenciar audio del juego"
             aria-label="Audio del juego"
           >
-            <img id="mgAudioBtnImg" src="/static/img/game/btn_on.png" alt="Audio ON/OFF" class="pixelated h-7 w-auto object-contain" />
+            <img id="mgAudioBtnImg" src="/static/img/game/btn_on.png" alt="Audio ON/OFF" class="pixelated h-5 sm:h-6 w-auto object-contain" />
           </button>
-          <button type="button" onclick="window.PyArtGame.togglePause()" class="btn-tech-outline px-2.5 py-1 text-[11px] font-silk" title="Pausar (P)">❚❚</button>
-          <button type="button" onclick="window.PyArtGame.close()" class="px-2.5 py-1 bg-red-950/70 hover:bg-red-700 border border-red-800 text-xs text-white font-mono-code" title="Cerrar (Esc)">✕</button>
+          <button type="button" onclick="window.PyArtGame.togglePause()" class="mg-hud-icon-btn" title="Pausar (P)" aria-label="Pausar">❚❚</button>
+          <button type="button" onclick="window.PyArtGame.close()" class="mg-hud-icon-btn mg-hud-close" title="Cerrar (Esc)" aria-label="Cerrar">✕</button>
         </div>
       </div>
 
-      <!-- Arena Pixel Art -->
-      <div class="relative flex-1 min-h-0 flex items-center justify-center bg-[#06060b] p-2 sm:p-3 overflow-hidden">
-        <canvas id="miniGameCanvas" class="pixelated w-full max-w-[680px] aspect-[16/10] bg-[#0c0b12] border-2 border-[#312d45] shadow-2xl cursor-crosshair"></canvas>
+      <!-- Arena Pixel Art 16:9 (640×360) -->
+      <div class="mg-stage relative flex-1 min-h-0 flex items-center justify-center bg-[#040407] p-1 sm:p-2 overflow-hidden">
+        <canvas id="miniGameCanvas" class="mg-canvas pixelated w-full max-w-[960px] aspect-video bg-[#0c0b12] border border-[#4a3a29] shadow-2xl cursor-crosshair"></canvas>
 
-        <!-- Overlay Inicio / Game Over con botones retro -->
-        <div id="mgOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-3 p-4 text-center">
-          <div class="flex items-center gap-5 mb-1">
-            <img src="/static/img/game/knight_idle.png" alt="Caballero" class="pixelated w-11 h-16 object-contain" />
-            <span class="font-pixel text-sm sm:text-base text-red-400">VS</span>
-            <span
-              class="pixelated inline-block w-16 h-14 -scale-x-100 bg-no-repeat"
-              style="background-image:url('/static/img/game/mob_demon.png'); background-size: 600% 100%; background-position: 0 0;"
-              role="img"
-              aria-label="Demonio"
-            ></span>
+        <!-- Barra flotante de Escuadrón (Aliados reclutados · clic para poseer) -->
+        <div id="mgSquadBar" class="hidden absolute top-2 left-2 z-20 flex items-center gap-1.5 pointer-events-auto" aria-label="Escuadrón de aliados"></div>
+
+        <!-- Cuadro de Diálogo RPG estilo Blasphemous -->
+        <div id="mgDialogueBox" class="mg-dialogue hidden absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-[660px] z-30">
+          <div class="mg-dialogue-frame flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3.5">
+            <div class="shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-[#130f18] border-2 border-[#8c6b3f] flex items-center justify-center overflow-hidden">
+              <img id="mgDlgPortrait" src="/static/img/game/knight_idle.png" alt="NPC" class="pixelated w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="mgDlgSpeaker" class="font-silk text-[11px] sm:text-xs text-[#e8c37a] uppercase tracking-wider truncate">COMANDANTE ALDRIC</span>
+                <button type="button" onclick="window.PyArtGame.closeDialogue()" class="text-[10px] text-[#b3a18b] hover:text-[#f0dfc0] font-mono-code px-1" aria-label="Cerrar diálogo">✕</button>
+              </div>
+              <p id="mgDlgText" class="text-[11px] sm:text-xs text-[#f0dfc0] leading-relaxed min-h-[28px] sm:min-h-[34px]"></p>
+              <div id="mgDlgChoices" class="flex flex-wrap gap-1.5 mt-2"></div>
+            </div>
           </div>
-          <h3 id="mgOverlayTitle" class="font-pixel text-base sm:text-xl text-amber-300 tracking-wider">CABALLEROS VS DEMONIOS</h3>
-          <p id="mgOverlaySub" class="text-xs sm:text-sm text-gray-300 max-w-sm">4 reinos medievales · 6 monstruos animados · Jefes</p>
-          <button
-            type="button"
-            onclick="window.PyArtGame.startMatch()"
-            class="mt-1 hover:scale-105 active:scale-95 transition-transform focus:outline-none"
-            aria-label="Comenzar partida"
-          >
-            <img id="mgOverlayBtnImg" src="/static/img/game/btn_start.png" alt="START" class="pixelated w-36 sm:w-44 h-auto object-contain" />
-          </button>
-          <p class="hidden sm:block text-[10px] font-mono-code text-gray-400 mt-1">
-            PC: <kbd class="px-1 border border-[#353548]">WASD/Flechas</kbd> mover · <kbd class="px-1 border border-[#353548]">Espacio/Clic</kbd> atacar · <kbd class="px-1 border border-[#353548]">Shift</kbd> dash · <kbd class="px-1 border border-[#353548]">P</kbd> pausa
+        </div>
+
+        <!-- Overlay Inicio / Game Over con botones góticos -->
+        <div id="mgOverlay" class="mg-overlay absolute inset-0 bg-black/74 flex flex-col items-center justify-center gap-2 sm:gap-3 p-4 text-center z-35">
+          <div class="mg-overlay-vs flex items-center gap-4 mb-0.5">
+            <img id="mgOvHeroImg" src="/static/img/game/knight_idle.png" alt="Héroe" class="pixelated w-14 h-16 sm:w-16 sm:h-20 object-contain drop-shadow-[0_0_12px_rgba(212,158,79,0.45)]" />
+            <span class="font-pixel text-sm sm:text-base text-[#b91c1c]">VS</span>
+            <img src="/static/img/game/dragon_icon.png" alt="Dragón Carmesí" class="pixelated w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_16px_rgba(185,28,28,0.55)]" />
+          </div>
+          <h3 id="mgOverlayTitle" class="font-pixel text-sm sm:text-2xl text-[#f0dfc0] tracking-wider drop-shadow-[0_2px_0_#171313]">CABALLEROS VS DEMONIOS</h3>
+          <p id="mgOverlaySub" class="text-[11px] sm:text-sm text-[#c8b9a6] max-w-md">5 reinos · 25 escenarios · 25 héroes · 10 enemigos &amp; jefes</p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+            <button
+              type="button"
+              onclick="window.PyArtGame.startMatch()"
+              class="mg-overlay-btn hover:scale-105 active:scale-95 transition-transform focus:outline-none"
+              aria-label="Comenzar combate"
+            >
+              <img id="mgOverlayBtnImg" src="/static/img/game/ui/btn_combate.webp" alt="COMBATE" class="pixelated w-44 sm:w-52 h-auto object-contain" />
+            </button>
+            <button
+              type="button"
+              onclick="window.PyArtGame.openHeroSelect()"
+              class="mg-plate-btn mg-plate-steel px-4 py-2 text-[10px] sm:text-xs font-silk uppercase"
+            >
+              🎭 HÉROES (25)
+            </button>
+          </div>
+          <p class="mg-pc-hint hidden lg:block text-[10px] font-mono-code text-[#b3a18b] mt-1">
+            PC: <kbd class="mg-kbd">WASD</kbd> mover · <kbd class="mg-kbd">J/Clic</kbd> atacar · <kbd class="mg-kbd">Espacio/K</kbd> brincar · <kbd class="mg-kbd">Shift/C</kbd> bloquear/parry · <kbd class="mg-kbd">Q</kbd> especial · <kbd class="mg-kbd">L</kbd> dash · <kbd class="mg-kbd">Tab/R</kbd> poseer aliado · <kbd class="mg-kbd">E</kbd> hablar · <kbd class="mg-kbd">H</kbd> héroes
           </p>
         </div>
       </div>
 
-      <!-- Controles Táctiles Móvil (visibles en pantallas táctiles / < lg) -->
-      <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#09090f] border-t border-[#232336] shrink-0 select-none">
+      <!-- Modal Selector Inteligente de Héroes (13 clases con A|B + filtros + Aleatorio) -->
+      <div id="mgHeroSelectModal" class="hidden absolute inset-0 z-40 bg-[#07060b]/97 flex flex-col overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#100d15] border-b border-[#6e5230] shrink-0">
+          <div>
+            <h4 class="font-pixel text-xs sm:text-sm text-[#f0dfc0] tracking-wider">ORDEN DE HÉROES</h4>
+            <p class="text-[9px] sm:text-[10px] font-mono-code text-[#b3a18b]">13 arquetipos · variantes A / B · cambio libre entre rondas</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.PyArtGame.randomHero()" class="mg-plate-btn mg-plate-bronze px-3 py-1 text-[10px] font-silk">🎲 AZAR</button>
+            <button type="button" onclick="window.PyArtGame.closeHeroSelect()" class="mg-plate-btn mg-plate-red px-3 py-1 text-[10px] font-silk">✕ CERRAR</button>
+          </div>
+        </div>
+
+        <!-- Spotlight del héroe activo -->
+        <div id="mgHeroSpotlight" class="flex items-center gap-3 px-3 sm:px-4 py-2 bg-[#120e18] border-b border-[#382d25] shrink-0"></div>
+
+        <!-- Filtros por arquetipo -->
+        <div id="mgHeroFilters" class="flex items-center gap-1.5 px-3 sm:px-4 py-2 overflow-x-auto bg-[#0b0910] border-b border-[#29211d] shrink-0"></div>
+
+        <div id="mgHeroGrid" class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Controles Táctiles SOLO-ICONO (Móvil Vertical, Horizontal y Tabletas Táctiles) -->
+      <div class="mg-controls-bar items-end justify-between px-3 py-2.5 shrink-0 select-none">
         <!-- Joystick Virtual 360° -->
         <div id="mgJoystickBase" class="mg-joy-base" aria-label="Joystick de movimiento">
           <div class="mg-joy-ring"></div>
           <div id="mgJoystickKnob" class="mg-joy-knob"></div>
         </div>
-        <!-- Botones de acción -->
-        <div class="flex flex-col gap-2.5">
-          <button type="button" id="mgTouchAttack" class="mg-action-btn mg-attack-btn">⚔ ATACAR</button>
-          <button type="button" id="mgTouchDash" class="mg-action-btn mg-dash-btn">🛡 DASH</button>
+
+        <!-- Arco ergonómico de pulgar: medallones góticos solo con icono (cero texto) -->
+        <div class="mg-thumb-arc">
+          <button type="button" id="mgTouchTalk" class="mg-ico-btn mg-ico-talk hidden" aria-label="Hablar con NPC" title="Hablar">
+            <img src="/static/img/game/ui/ico_talk.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchSwitch" class="mg-ico-btn mg-ico-spirit hidden" aria-label="Poseer siguiente aliado" title="Poseer aliado">
+            <img src="/static/img/game/ui/ico_spirit.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchDash" class="mg-ico-btn mg-ico-dash" aria-label="Dash" title="Dash">
+            <img src="/static/img/game/ui/ico_dash.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchSpecial" class="mg-ico-btn mg-ico-special" aria-label="Habilidad especial" title="Especial">
+            <img src="/static/img/game/ui/ico_special.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchBlock" class="mg-ico-btn mg-ico-block" aria-label="Cubrirse o Parry" title="Bloquear">
+            <img src="/static/img/game/ui/ico_block.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchJump" class="mg-ico-btn mg-ico-jump" aria-label="Brincar" title="Brincar">
+            <img src="/static/img/game/ui/ico_jump.png" alt="" class="pixelated" />
+          </button>
+          <button type="button" id="mgTouchAttack" class="mg-ico-btn mg-ico-attack" aria-label="Atacar" title="Atacar">
+            <img src="/static/img/game/ui/ico_attack.png" alt="" class="pixelated" />
+          </button>
         </div>
       </div>
     </div>
