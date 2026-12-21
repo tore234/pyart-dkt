@@ -65,6 +65,11 @@
     mob_demon: '/static/img/game/mob_demon.png',
     mob_wraith: '/static/img/game/mob_wraith.png',
     mob_void_slime: '/static/img/game/mob_void_slime.png',
+    mob_forest_slime: '/static/img/game/mob_forest_slime.png',
+    mob_swamp_slime: '/static/img/game/mob_swamp_slime.png',
+    mob_fire_slime: '/static/img/game/mob_fire_slime.png',
+    mob_swamp_orc: '/static/img/game/mob_swamp_orc.png',
+    mob_lava_knight: '/static/img/game/mob_lava_knight.png',
   };
   BESTIARY_NAMES.forEach((n) => {
     BASE_SPRITES[`best_${n}`] = `/static/img/game/bestiary/${n}.webp`;
@@ -99,19 +104,25 @@
     guardian_hierro:    { hp: 10, speed: 46, scale: 0.84, r: 23, score: 185, ranged: false, cd: 0,  canJump: false, canBlock: true,  label: 'Guardián',         taunt: '¡NADIE CRUZA ESTE UMBRAL!' },
     bestia_cornuda:     { hp: 11, speed: 64, scale: 0.88, r: 24, score: 210, ranged: false, cd: 0,  canJump: true,  canBlock: true,  label: 'Bestia Cornuda',   taunt: '¡TE VOY A DERROTAR!' },
     centinela_ocular:   { hp: 6, speed: 58, scale: 0.72, r: 18, score: 165, ranged: true,  cd: 1.9, col: '#34d399', canJump: false, canBlock: false, label: 'Centinela',        taunt: '¡NO PUEDES ESCONDERTE!' },
-    // 5 nuevos enemigos con tira horizontal 768x96 (8 frames)
-    caballero_oscuro:   { hp: 9, speed: 56, scale: 0.86, r: 22, score: 175, ranged: false, cd: 0,   canJump: false, canBlock: true,  strip: true, spriteKey: 'mob_dark_knight', cell: 96, label: 'Caballero Oscuro', taunt: '¡MI ESPADA TE VENCERÁ!' },
-    berserker_rojo:     { hp: 7, speed: 82, scale: 0.84, r: 20, score: 160, ranged: false, cd: 0,   canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_berserker',   cell: 96, label: 'Berserker Rojo',   taunt: '¡TE VOY A DESTROZAR!' },
-    demonio_menor:      { hp: 7, speed: 60, scale: 0.86, r: 20, score: 170, ranged: true,  cd: 1.9, col: '#f97316', canJump: false, canBlock: false, strip: true, spriteKey: 'mob_demon', cell: 96, label: 'Demonio Menor', taunt: '¡ARDE ANTE MÍ!' },
-    espectro_sangre:    { hp: 6, speed: 68, scale: 0.82, r: 19, score: 165, ranged: true,  cd: 2.0, col: '#f43f5e', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_wraith',      cell: 96, label: 'Espectro Carmesí', taunt: '¡SANGRE POR SANGRE!' },
-    slime_vacio:        { hp: 5, speed: 58, scale: 0.78, r: 18, score: 110, ranged: true,  cd: 2.3, col: '#c084fc', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_void_slime',  cell: 96, label: 'Slime del Vacío',  taunt: '¡TE VOY A ABSORBER!' },
+    // 5 enemigos existentes con tira horizontal 768x96 (6 frames de 128x96)
+    caballero_oscuro:   { hp: 9, speed: 56, scale: 0.72, r: 22, score: 175, ranged: false, cd: 0,   canJump: false, canBlock: true,  strip: true, spriteKey: 'mob_dark_knight',  cw: 128, ch: 96, theme: 'crypt',  label: 'Caballero Oscuro', taunt: '¡MI ESPADA TE VENCERÁ!' },
+    berserker_rojo:     { hp: 7, speed: 82, scale: 0.72, r: 20, score: 160, ranged: false, cd: 0,   canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_berserker',    cw: 128, ch: 96, theme: 'forest', label: 'Berserker Rojo',   taunt: '¡TE VOY A DESTROZAR!' },
+    demonio_menor:      { hp: 7, speed: 60, scale: 0.74, r: 20, score: 170, ranged: true,  cd: 1.9, col: '#f97316', canJump: false, canBlock: false, strip: true, spriteKey: 'mob_demon',        cw: 128, ch: 96, theme: 'fire',   label: 'Demonio Menor',    taunt: '¡ARDE ANTE MÍ!' },
+    espectro_sangre:    { hp: 6, speed: 68, scale: 0.70, r: 19, score: 165, ranged: true,  cd: 2.0, col: '#f43f5e', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_wraith',       cw: 128, ch: 96, theme: 'crypt',  label: 'Espectro Carmesí', taunt: '¡SANGRE POR SANGRE!' },
+    slime_vacio:        { hp: 5, speed: 58, scale: 0.68, r: 18, score: 110, ranged: true,  cd: 2.3, col: '#c084fc', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_void_slime',   cw: 128, ch: 96, theme: 'swamp',  label: 'Slime del Vacío',  taunt: '¡TE VOY A ABSORBER!' },
+    // 5 nuevos enemigos temáticos por bioma (768x96, 6 frames de 128x96)
+    slime_musgo:        { hp: 4, speed: 56, scale: 0.68, r: 18, score: 85,  ranged: true,  cd: 2.5, col: '#4ade80', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_forest_slime', cw: 128, ch: 96, theme: 'forest', label: 'Slime Musgoso',    taunt: '¡LAS HOJAS TE ATRAPARÁN!' },
+    slime_pantano:      { hp: 6, speed: 54, scale: 0.70, r: 19, score: 120, ranged: true,  cd: 2.2, col: '#a3e635', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_swamp_slime',  cw: 128, ch: 96, theme: 'swamp',  label: 'Slime de Ramitas', taunt: '¡EL LODO TE TRAGARÁ!' },
+    orco_pantano:       { hp: 8, speed: 58, scale: 0.74, r: 21, score: 145, ranged: false, cd: 0,   canJump: false, canBlock: true,  strip: true, spriteKey: 'mob_swamp_orc',    cw: 128, ch: 96, theme: 'swamp',  label: 'Orco del Pantano', taunt: '¡FUERA DE MI CIÉNAGA!' },
+    slime_fuego:        { hp: 6, speed: 62, scale: 0.72, r: 19, score: 140, ranged: true,  cd: 2.0, col: '#fb923c', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_fire_slime',   cw: 128, ch: 96, theme: 'fire',   label: 'Slime de Fuego',   taunt: '¡TE VOY A QUEMAR!' },
+    caballero_magma:    { hp: 11, speed: 58, scale: 0.76, r: 23, score: 195, ranged: false, cd: 0,  canJump: false, canBlock: true,  strip: true, spriteKey: 'mob_lava_knight',  cw: 128, ch: 96, theme: 'fire',   label: 'Caballero de Magma', taunt: '¡ARDE CON LA LAVA!' },
   };
 
   const HERO_FILTERS = ['Todos', 'Mágicos', 'Ágiles', 'Guerreros', 'Tanques'];
 
   const PHASE_META = {
     1: {
-      mood: 'war', mobs: ['slime_agua', 'slime_vacio', 'goblin_daga', 'orco_soldado', 'berserker_rojo'], bossKind: 'bestia_cornuda', bossName: 'BESTIA DEL BOSQUE', bossTaunt: '¡NO SALDRÁS VIVO DEL BOSQUE!', hubStage: 1,
+      mood: 'war', mobs: ['slime_musgo', 'goblin_daga', 'orco_soldado', 'berserker_rojo'], bossKind: 'bestia_cornuda', bossName: 'BESTIA DEL BOSQUE', bossTaunt: '¡NO SALDRÁS VIVO DEL BOSQUE!', hubStage: 1,
       chapter: 'ACTO I · EL CHOQUE DE REINOS',
       lore: 'Tras la colisión de las naciones, el Bosque Encantado arde en caos. Dicen que el Dragón inició la guerra, pero sus huellas parecen demasiado cercanas...',
       outro: 'La Bestia cae y el bosque calla. Entre las cenizas encuentras un emblema roto idéntico al que llevas contigo. Una sombra te sigue hacia las Catacumbas.',
@@ -123,19 +134,19 @@
       outro: 'El Guardián Sepulcral murmura tu nombre antes de desmoronarse. "No protejo una tumba... contengo un pecado". El rastro conduce al Pantano.',
     },
     3: {
-      mood: 'war', mobs: ['slime_vacio', 'no_muerto_abisal', 'hechicero_vacio', 'berserker_rojo', 'demonio_menor'], bossKind: 'hechicero_vacio', bossName: 'HECHICERO DEL VACÍO', bossTaunt: '¡TE VOY A DERROTAR CON EL VACÍO!', hubStage: 0,
+      mood: 'war', mobs: ['slime_pantano', 'orco_pantano', 'slime_vacio', 'hechicero_vacio', 'no_muerto_abisal'], bossKind: 'hechicero_vacio', bossName: 'HECHICERO DEL VACÍO', bossTaunt: '¡TE VOY A DERROTAR CON EL VACÍO!', hubStage: 0,
       chapter: 'ACTO III · GRIETAS DEL VACÍO',
       lore: 'El Pantano Corrupto une dos naciones partidas en dos. Cada vez que cambias de huésped, tu reflejo en el agua oscura tarda un segundo en volver a mirarte.',
       outro: 'El Hechicero ríe al caer: "El Dragón solo arde para tapar la grieta... la que alguien a tu lado abrió". Solo quedan dos reinos antes del final.',
     },
     4: {
-      mood: 'terror', mobs: ['caballero_oscuro', 'guardian_hierro', 'bestia_cornuda', 'espectro_sangre', 'demonio_menor'], bossKind: 'bestia_cornuda', bossName: 'BESTIA ABISAL', bossTaunt: '¡CAERÁS EN EL ABISMO!', hubStage: 0,
+      mood: 'terror', mobs: ['slime_fuego', 'caballero_magma', 'demonio_menor', 'bestia_cornuda', 'centinela_ocular'], bossKind: 'bestia_cornuda', bossName: 'BESTIA ABISAL', bossTaunt: '¡CAERÁS EN EL ABISMO!', hubStage: 0,
       chapter: 'ACTO IV · CENIZAS DE HUMANIDAD',
       lore: 'Las Cavernas del Abismo hierven bajo el eco de mil batallas. La humanidad agoniza y el cielo rojo se abre hacia la morada del Dragón Carmesí.',
       outro: 'Una voz idéntica a la tuya susurra desde el silencio: "Ya casi llegas... solo falta eliminar al último obstáculo". La Fortaleza del Dragón aguarda.',
     },
     5: {
-      mood: 'war', mobs: ['caballero_oscuro', 'berserker_rojo', 'demonio_menor', 'espectro_sangre', 'guardian_hierro', 'bestia_cornuda'], bossKind: 'dragon', bossName: 'DRAGÓN CARMESÍ', bossTaunt: '¡SOY TU FIN! ¡TE VOY A DERROTAR!', hubStage: 0,
+      mood: 'war', mobs: ['slime_fuego', 'caballero_magma', 'demonio_menor', 'espectro_sangre', 'berserker_rojo', 'bestia_cornuda'], bossKind: 'dragon', bossName: 'DRAGÓN CARMESÍ', bossTaunt: '¡SOY TU FIN! ¡TE VOY A DERROTAR!', hubStage: 0,
       chapter: 'ACTO FINAL · LA FORTALEZA CARMESÍ',
       lore: 'Los reinos en colisión convergen aquí. Reúne hasta tres héroes y enfréntate al Dragón que trae caos y destrucción... o descubre por fin la verdad.',
       outro: 'El Dragón cae... y el silencio lo revela todo.',
@@ -179,12 +190,83 @@
       osc.connect(gain); gain.connect(this.ctx.destination);
       osc.start(now); osc.stop(now + dur + 0.02);
     },
-    drum(vol = 0.08, startF = 115) { this.tone(startF, 0.12, 'triangle', vol, 36); },
-    voiceBlip(basePitch = 180, wave = 'triangle', vol = 0.04) {
-      const j = 0.88 + Math.random() * 0.24;
-      this.tone(basePitch * j, 0.055, wave, vol, basePitch * (0.94 + Math.random() * 0.14));
+    noiseBuf: null,
+    noiseHit(dur = 0.06, vol = 0.05, hpFreq = 1800) {
+      if (!this.enabled) return;
+      this.ensure(); if (!this.ctx) return;
+      if (!this.noiseBuf) {
+        const sr = this.ctx.sampleRate || 44100;
+        const len = Math.floor(sr * 0.2);
+        this.noiseBuf = this.ctx.createBuffer(1, len, sr);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let k = 0; k < len; k++) d[k] = Math.random() * 2 - 1;
+      }
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'highpass'; flt.frequency.setValueAtTime(hpFreq, now);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+      src.start(now); src.stop(now + dur + 0.01);
     },
-    voiceShout(basePitch = 180, wave = 'sawtooth') { this.tone(basePitch * 1.15, 0.14, wave, 0.065, basePitch * 0.72); },
+    drum(vol = 0.11, startF = 128) {
+      this.tone(startF, 0.14, 'sine', vol, 32);
+      this.tone(startF * 0.6, 0.09, 'triangle', vol * 0.6, 28);
+    },
+    voiceBlip(basePitch = 180, wave = 'triangle', vol = 0.045) {
+      if (!this.enabled) return;
+      this.ensure(); if (!this.ctx) return;
+      const j = 0.90 + Math.random() * 0.20;
+      if (basePitch <= 175) {
+        // Voz masculina grave, resonante y fuerte (fundamental + sub-octava filtrada)
+        const now = this.ctx.currentTime;
+        const dur = 0.085;
+        const f = Math.max(48, basePitch * 0.72 * j);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(520, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(Math.max(vol, 0.095), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, now);
+        o1.frequency.exponentialRampToValueAtTime(f * 0.88, now + dur);
+        o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 0.5, now);
+        o2.frequency.exponentialRampToValueAtTime(f * 0.45, now + dur);
+        o1.connect(flt); o2.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+        o1.start(now); o2.start(now); o1.stop(now + dur + 0.02); o2.stop(now + dur + 0.02);
+      } else {
+        this.tone(basePitch * j, 0.055, wave, vol, basePitch * (0.94 + Math.random() * 0.14));
+      }
+    },
+    voiceShout(basePitch = 180, wave = 'sawtooth') {
+      if (!this.enabled) return;
+      this.ensure(); if (!this.ctx) return;
+      if (basePitch <= 175) {
+        // Grito grave y potente para guerreros/jefes/hombres
+        const now = this.ctx.currentTime;
+        const dur = 0.21;
+        const f = Math.max(46, basePitch * 0.78);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(640, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f * 1.12, now);
+        o1.frequency.exponentialRampToValueAtTime(f * 0.65, now + dur);
+        o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 0.56, now);
+        o2.frequency.exponentialRampToValueAtTime(f * 0.36, now + dur);
+        o1.connect(flt); o2.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+        o1.start(now); o2.start(now); o1.stop(now + dur + 0.02); o2.stop(now + dur + 0.02);
+      } else {
+        this.tone(basePitch * 1.15, 0.14, wave, 0.075, basePitch * 0.72);
+      }
+    },
     slash(power) { this.tone(power ? 460 : 340, 0.10, 'sawtooth', power ? 0.075 : 0.058, 110); },
     shoot() { this.tone(540, 0.08, 'triangle', 0.052, 300); },
     jump() { this.tone(240, 0.11, 'sine', 0.058, 460); },
@@ -226,33 +308,41 @@
     },
     startBgm() {
       this.stopBgm();
-      const tempo = this.mood === 'boss' ? 195 : this.mood === 'war' ? 245 : this.mood === 'terror' ? 390 : 380;
-      const peacefulNotes = [220.0, 261.6, 329.6, 293.7, 220.0, 196.0, 261.6, 246.9];
-      const warLead = [146.8, 146.8, 174.6, 164.8, 196.0, 174.6, 164.8, 146.8];
-      const warBass = [73.4, 73.4, 87.3, 82.4, 98.0, 87.3, 82.4, 73.4];
-      const terrorLead = [138.6, 130.8, 98.0, 103.8, 138.6, 196.0, 130.8, 92.5];
-      const bossLead = [146.8, 220.0, 207.7, 174.6, 146.8, 233.1, 220.0, 164.8];
-      const bossBass = [73.4, 73.4, 69.3, 73.4, 87.3, 73.4, 65.4, 82.4];
+      const tempo = this.mood === 'boss' ? 142 : this.mood === 'war' ? 165 : this.mood === 'terror' ? 210 : 260;
+      const peacefulLead = [220, 261.6, 329.6, 392, 329.6, 293.7, 261.6, 246.9, 220, 261.6, 329.6, 440, 392, 329.6, 293.7, 246.9];
+      const peacefulBass = [110, 110, 130.8, 130.8, 146.8, 146.8, 98, 123.5, 110, 110, 130.8, 130.8, 146.8, 146.8, 164.8, 123.5];
+      const warLead = [293.7, 0, 329.6, 349.2, 392, 0, 349.2, 329.6, 293.7, 349.2, 440, 0, 392, 349.2, 329.6, 293.7];
+      const warBass = [73.4, 146.8, 73.4, 146.8, 87.3, 174.6, 82.4, 164.8, 73.4, 146.8, 98, 196, 87.3, 174.6, 82.4, 164.8];
+      const terrorLead = [138.6, 0, 196, 130.8, 146.8, 0, 207.7, 138.6, 130.8, 0, 196, 123.5, 138.6, 196, 261.6, 246.9];
+      const terrorBass = [65.4, 65.4, 130.8, 65.4, 69.3, 69.3, 138.6, 69.3, 65.4, 65.4, 130.8, 65.4, 73.4, 73.4, 146.8, 61.7];
+      const bossLead = [293.7, 349.2, 440, 349.2, 415.3, 349.2, 440, 523.3, 466.2, 440, 349.2, 293.7, 329.6, 440, 554.4, 440];
+      const bossBass = [73.4, 73.4, 146.8, 73.4, 69.3, 69.3, 138.6, 73.4, 87.3, 87.3, 174.6, 82.4, 73.4, 73.4, 164.8, 110];
 
       this.bgmTimer = setInterval(() => {
         if (!this.enabled || !game.running || game.paused || game.mode === 'title' || game.mode === 'gameover') return;
-        const i = this.bgmStep % 8;
+        const i = this.bgmStep % 16;
         if (this.mood === 'peaceful') {
-          this.tone(peacefulNotes[i], 0.42, 'sine', 0.024);
-          if (i % 4 === 0) this.tone(110.0, 0.9, 'triangle', 0.016);
+          this.tone(peacefulLead[i], 0.22, 'triangle', 0.03);
+          if (i % 2 === 0) this.tone(peacefulBass[i], 0.34, 'sine', 0.025);
+          if (i % 4 === 2) this.noiseHit(0.035, 0.015, 3600);
         } else if (this.mood === 'terror') {
-          if (i % 2 === 0) this.tone(65.4, 0.65, 'sawtooth', 0.018);
-          if (i % 2 === 1) this.tone(terrorLead[i] * 2, 0.42, 'sine', 0.02, terrorLead[i] * 1.96);
-          if (i === 4) this.drum(0.032, 78);
+          this.tone(terrorBass[i], 0.16, 'sawtooth', 0.03);
+          if (terrorLead[i]) this.tone(terrorLead[i] * 1.5, 0.16, 'square', 0.018);
+          if (i % 4 === 0) this.drum(0.08, 92);
+          if (i % 4 === 2) this.noiseHit(0.06, 0.035, 1600);
+          if (i % 2 === 1) this.noiseHit(0.025, 0.018, 4200);
         } else if (this.mood === 'boss') {
-          this.tone(bossBass[i], 0.17, 'sawtooth', 0.026);
-          this.tone(bossLead[i], 0.14, 'square', 0.018);
-          if (i % 2 === 0) this.drum(0.055, 130);
+          this.tone(bossBass[i], 0.12, 'sawtooth', 0.036);
+          this.tone(bossLead[i], 0.11, 'square', 0.024);
+          if (i % 2 === 0) this.drum(0.09, 132);
+          if (i % 4 === 2 || i === 15) this.noiseHit(0.075, 0.055, 1300);
+          if (i % 2 === 1) this.noiseHit(0.028, 0.024, 4000);
         } else {
-          if (i % 2 === 0) this.drum(0.048, 108);
-          if (i === 3 || i === 7) this.drum(0.032, 140);
-          this.tone(warBass[i], 0.21, 'sawtooth', 0.02);
-          if (i % 2 === 0) this.tone(warLead[i], 0.18, 'square', 0.016);
+          this.tone(warBass[i], 0.14, 'sawtooth', 0.03);
+          if (warLead[i]) this.tone(warLead[i], 0.13, 'square', 0.022);
+          if (i % 4 === 0 || i === 10) this.drum(0.085, 124);
+          if (i % 4 === 2) this.noiseHit(0.065, 0.045, 1500);
+          if (i % 2 === 1) this.noiseHit(0.028, 0.022, 4200);
         }
         this.bgmStep++;
       }, tempo);
@@ -790,7 +880,9 @@
       if (enemy.isDragon && sprites.dragon_attack?.complete) {
         cctx.drawImage(sprites.dragon_attack, 3 * DRAGON_SIZE, 0, DRAGON_SIZE, DRAGON_SIZE, 0, 0, cv.width, cv.height);
       } else if (sp.strip && sprites[sp.spriteKey]?.complete) {
-        cctx.drawImage(sprites[sp.spriteKey], 3 * (sp.cell || 96), 0, sp.cell || 96, sp.cell || 96, 0, 0, cv.width, cv.height);
+        const cw = sp.cw || 128; const ch = sp.ch || 96;
+        const dh = Math.round((ch / cw) * cv.width);
+        cctx.drawImage(sprites[sp.spriteKey], 3 * cw, 0, cw, ch, 0, Math.round((cv.height - dh) / 2), cv.width, dh);
       } else if (sprites[`best_${enemy.kind}`]?.complete) {
         cctx.drawImage(sprites[`best_${enemy.kind}`], 1 * BEST_CELL, 1 * BEST_CELL, BEST_CELL, BEST_CELL, 0, 0, cv.width, cv.height);
       }
@@ -2068,30 +2160,49 @@
     const sp = BESTIARY_SPECS[e.kind];
     const isStrip = !!(sp && sp.strip);
     const im = isStrip ? sprites[sp.spriteKey] : sprites[`best_${e.kind}`];
-    const cell = isStrip ? (sp.cell || 96) : BEST_CELL;
-    const dw = Math.round(cell * e.scale); const dh = Math.round(cell * e.scale);
+    const cw = isStrip ? (sp.cw || 128) : BEST_CELL;
+    const ch = isStrip ? (sp.ch || 96) : BEST_CELL;
+    const dw = Math.round(cw * e.scale); const dh = Math.round(ch * e.scale);
     const shScale = Math.max(0.45, 1 - (e.z || 0) / 90);
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(e.x), Math.round(e.y));
     if (!(row === 1 && col === 3)) {
-      ctx.fillStyle = 'rgba(0,0,0,0.44)'; ctx.beginPath(); ctx.ellipse(0, -1, dw * 0.24 * shScale, 5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.44)'; ctx.beginPath(); ctx.ellipse(0, -1, dw * 0.22 * shScale, 5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.translate(0, Math.round(-(e.z || 0)));
     if (e.facing < 0) ctx.scale(-1, 1);
     if (im && im.complete && im.naturalWidth > 0) {
       if (e.hitFlash > 0) ctx.filter = 'brightness(2.5) saturate(0.2)';
       if (isStrip) {
+        // Hoja horizontal exacta: 6 cuadros de 128x96 (0:idle, 1-2:walk, 3:atk, 4:hurt, 5:die)
         let fi = 0;
-        if (row === 1 && col === 3) fi = 7;
-        else if (row === 1 && col === 2) fi = 5;
+        if (row === 1 && col === 3) fi = 5;
+        else if (row === 1 && col === 2) fi = 4;
         else if (row === 1 && col === 0) fi = 3;
-        else if (row === 1 && col === 1) fi = 4;
+        else if (row === 1 && col === 1) fi = 3;
         else fi = 1 + (col % 2);
-        ctx.drawImage(im, fi * cell, 0, cell, cell, -Math.round(dw / 2), -Math.round(dh * 0.88), dw, dh);
+        ctx.drawImage(im, fi * cw, 0, cw, ch, -Math.round(dw / 2), -Math.round(dh * 0.90), dw, dh);
       } else {
         ctx.drawImage(im, col * BEST_CELL, row * BEST_CELL, BEST_CELL, BEST_CELL, -Math.round(dw / 2), -Math.round(dh * 0.85), dw, dh);
       }
     }
     ctx.restore();
+
+    // Micro-efectos temáticos animados según bioma (fuego, pantano, bosque)
+    if (alpha > 0.5 && sp && sp.theme && !(row === 1 && col === 3)) {
+      const t = game.time * 6 + e.x * 0.1;
+      const ox = Math.sin(t) * 10;
+      const oy = ((t * 5) % 18);
+      if (sp.theme === 'fire') {
+        ctx.fillStyle = oy > 9 ? '#fde047' : '#f97316';
+        ctx.fillRect(Math.round(e.x + ox), Math.round(e.y - 36 - oy - (e.z || 0)), 3, 3);
+      } else if (sp.theme === 'swamp') {
+        ctx.fillStyle = '#a3e635';
+        ctx.fillRect(Math.round(e.x + ox), Math.round(e.y - 26 - oy * 0.7 - (e.z || 0)), 2, 2);
+      } else if (sp.theme === 'forest') {
+        ctx.fillStyle = oy > 9 ? '#86efac' : '#f9a8d4';
+        ctx.fillRect(Math.round(e.x + ox), Math.round(e.y - 28 - oy * 0.6 - (e.z || 0)), 2, 2);
+      }
+    }
 
     // Escudo oscuro visible al bloquear
     if (e.blocking) {
