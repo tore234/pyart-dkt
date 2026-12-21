@@ -772,7 +772,7 @@
     <div class="mg-shell mg-gothic-shell relative w-full max-w-5xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[95vh] flex flex-col overflow-hidden">
       <!-- HUD Superior estilo Blasphemous -->
       <div class="mg-hud flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 shrink-0">
-        <div class="flex items-center gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs font-silk min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs font-silk min-w-0 overflow-hidden">
           <!-- Retrato del héroe activo + selector rápido -->
           <button
             type="button"
@@ -787,20 +787,22 @@
           </button>
 
           <div class="flex items-center gap-1 shrink-0" aria-label="Vida del héroe">
-            <img id="mgHpBarImg" src="/static/img/game/hp_bar_5.png" alt="Vida 5/5" class="pixelated h-5 sm:h-6 w-auto object-contain" />
-            <span id="mgHp" class="text-[10px] sm:text-xs font-mono-code text-[#f0dfc0]">5/5</span>
+            <img id="mgHpBarImg" src="/static/img/game/hp_bar_5.png" alt="Vida 5/5" class="pixelated h-4 sm:h-6 w-auto object-contain" />
+            <span id="mgHp" class="text-[9px] sm:text-xs font-mono-code text-[#f0dfc0]">5/5</span>
           </div>
 
-          <span id="mgResourcePill" class="mg-hud-pill text-[10px] px-1.5 py-0.5 shrink-0 text-[#7dd3fc]">🔥 0</span>
+          <span id="mgResourcePill" class="mg-hud-pill text-[9px] sm:text-[10px] px-1.5 py-0.5 shrink-0 text-[#7dd3fc]">🔥 0</span>
 
-          <span id="mgStageLabel" class="mg-hud-pill text-[#e8c37a] px-1.5 sm:px-2 py-0.5 truncate max-w-[115px] sm:max-w-[220px]">F1 · SANTUARIO</span>
+          <span id="mgStageLabel" class="hidden sm:inline mg-hud-pill text-[#e8c37a] px-1.5 sm:px-2 py-0.5 truncate max-w-[115px] sm:max-w-[220px]">F1 · SANTUARIO</span>
           <span id="mgMusicMood" class="hidden sm:inline mg-hud-pill text-[#c9b4d8] px-1.5 py-0.5 shrink-0">♪ PAZ</span>
-          <span class="text-[#c8b9a6] shrink-0">PTS:<strong id="mgScore" class="text-[#f0dfc0] ml-0.5">0</strong></span>
+          <span class="text-[9px] sm:text-xs text-[#c8b9a6] shrink-0">PTS:<strong id="mgScore" class="text-[#f0dfc0] ml-0.5">0</strong></span>
           <span id="mgCombo" class="hidden px-1.5 py-0.5 bg-[#4a1212] border border-[#d49e4f] text-[#f5d68e] font-bold text-[10px] shrink-0">x2</span>
           <span class="hidden lg:inline text-[#a8c5d9] shrink-0">MAX:<strong id="mgHigh" class="ml-0.5">0</strong></span>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button type="button" id="mgThemeKawaiiBtn" onclick="window.PyArtGame.setTheme('kawaii')" class="mg-hud-icon-btn" title="Modo Kawaii" aria-label="Modo Kawaii">🌸</button>
+          <button type="button" id="mgThemeDarkBtn" onclick="window.PyArtGame.setTheme('dark')" class="mg-hud-icon-btn is-theme-active" title="Modo Dark" aria-label="Modo Dark">💀</button>
           <button
             type="button"
             id="mgCampBtn"
@@ -829,6 +831,20 @@
 
         <!-- Barra flotante de Escuadrón (Aliados reclutados · clic para poseer) -->
         <div id="mgSquadBar" class="hidden absolute top-2 left-2 z-20 flex items-center gap-1.5 pointer-events-auto" aria-label="Escuadrón de aliados"></div>
+
+        <!-- Banner animado Cut-in "¡TE VOY A DERROTAR!" con sprite del enemigo -->
+        <div id="mgCutinBanner" class="mg-cutin hidden absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center justify-center px-2">
+          <div class="mg-cutin-bar w-full max-w-[680px] flex items-center gap-3 sm:gap-5 px-3 sm:px-6 py-2">
+            <div class="mg-cutin-portrait shrink-0 w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center overflow-hidden">
+              <canvas id="mgCutinSprite" width="96" height="96" class="pixelated w-full h-full object-contain"></canvas>
+            </div>
+            <div class="min-w-0 flex-1 text-left">
+              <span id="mgCutinBadge" class="inline-block font-silk text-[9px] sm:text-[10px] tracking-widest uppercase px-1.5 py-0.5 mb-0.5 text-[#fde047] bg-black/50 border border-[#f5d68e]/50">✦ DESAFIANTE</span>
+              <h4 id="mgCutinName" class="font-pixel text-xs sm:text-base text-white tracking-wider truncate drop-shadow-[0_2px_0_#171313]">ENEMIGO</h4>
+              <p id="mgCutinQuote" class="font-silk text-[11px] sm:text-sm text-[#fde047] tracking-wide truncate drop-shadow-[0_1px_0_#171313]">¡TE VOY A DERROTAR!</p>
+            </div>
+          </div>
+        </div>
 
         <!-- Cuadro de Diálogo RPG estilo Blasphemous -->
         <div id="mgDialogueBox" class="mg-dialogue hidden absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-[660px] z-30">

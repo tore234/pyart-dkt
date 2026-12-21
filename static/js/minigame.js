@@ -11,6 +11,7 @@
 
   const HS_KEY = 'pyart_kvd_highscore_v1';
   const HERO_KEY = 'pyart_kvd_hero_v4';
+  const THEME_KEY = 'pyart_mg_theme';
   const W = 640;
   const H = 360;
 
@@ -59,6 +60,11 @@
     hp_bar_3: '/static/img/game/hp_bar_3.png',
     hp_bar_4: '/static/img/game/hp_bar_4.png',
     hp_bar_5: '/static/img/game/hp_bar_5.png',
+    mob_dark_knight: '/static/img/game/mob_dark_knight.png',
+    mob_berserker: '/static/img/game/mob_berserker.png',
+    mob_demon: '/static/img/game/mob_demon.png',
+    mob_wraith: '/static/img/game/mob_wraith.png',
+    mob_void_slime: '/static/img/game/mob_void_slime.png',
   };
   BESTIARY_NAMES.forEach((n) => {
     BASE_SPRITES[`best_${n}`] = `/static/img/game/bestiary/${n}.webp`;
@@ -81,28 +87,59 @@
     '12_enano_defensor':    { cat: 'Tanques',   ranged: false, dmg: 3, range: 56, cd: 0.30, spd: 130, spCd: 5.2, color: '#60a5fa', voice: 132, wave: 'square' },
   };
 
-  // Estadísticas y comportamiento del Bestiario (salto, bloqueo, proyectil)
+  // Estadísticas y comportamiento del Bestiario (salto, bloqueo, proyectil, provocación)
   const BESTIARY_SPECS = {
-    slime_agua:         { hp: 3, speed: 52, scale: 0.64, r: 16, score: 55,  ranged: true,  cd: 2.7, col: '#38bdf8', canJump: true,  canBlock: false, label: 'Slime de Agua' },
-    goblin_daga:        { hp: 3, speed: 78, scale: 0.72, r: 17, score: 70,  ranged: false, cd: 0,   canJump: true,  canBlock: false, label: 'Goblin Daga' },
-    esqueleto_guerrero: { hp: 4, speed: 66, scale: 0.74, r: 18, score: 90,  ranged: false, cd: 0,   canJump: true,  canBlock: false, label: 'Esqueleto' },
-    orco_soldado:       { hp: 7, speed: 56, scale: 0.80, r: 21, score: 125, ranged: false, cd: 0,   canJump: false, canBlock: true,  label: 'Orco Soldado' },
-    no_muerto_abisal:   { hp: 6, speed: 60, scale: 0.76, r: 19, score: 115, ranged: false, cd: 0,   canJump: false, canBlock: false, label: 'No Muerto' },
-    espectro_sombra:    { hp: 5, speed: 64, scale: 0.74, r: 18, score: 130, ranged: true,  cd: 2.1, col: '#60a5fa', canJump: false, canBlock: false, label: 'Espectro' },
-    hechicero_vacio:    { hp: 6, speed: 52, scale: 0.78, r: 19, score: 155, ranged: true,  cd: 2.0, col: '#c084fc', canJump: false, canBlock: true,  label: 'Hechicero' },
-    guardian_hierro:    { hp: 10, speed: 46, scale: 0.84, r: 23, score: 185, ranged: false, cd: 0,  canJump: false, canBlock: true,  label: 'Guardián' },
-    bestia_cornuda:     { hp: 11, speed: 64, scale: 0.88, r: 24, score: 210, ranged: false, cd: 0,  canJump: true,  canBlock: true,  label: 'Bestia Cornuda' },
-    centinela_ocular:   { hp: 6, speed: 58, scale: 0.72, r: 18, score: 165, ranged: true,  cd: 1.9, col: '#34d399', canJump: false, canBlock: false, label: 'Centinela' },
+    slime_agua:         { hp: 3, speed: 52, scale: 0.64, r: 16, score: 55,  ranged: true,  cd: 2.7, col: '#38bdf8', canJump: true,  canBlock: false, label: 'Slime de Agua',    taunt: '¡BLUB! ¡TE VOY A DERROTAR!' },
+    goblin_daga:        { hp: 3, speed: 78, scale: 0.72, r: 17, score: 70,  ranged: false, cd: 0,   canJump: true,  canBlock: false, label: 'Goblin Daga',      taunt: '¡JIJI! ¡NO PASARÁS!' },
+    esqueleto_guerrero: { hp: 4, speed: 66, scale: 0.74, r: 18, score: 90,  ranged: false, cd: 0,   canJump: true,  canBlock: false, label: 'Esqueleto',        taunt: '¡TUS HUESOS SERÁN MÍOS!' },
+    orco_soldado:       { hp: 7, speed: 56, scale: 0.80, r: 21, score: 125, ranged: false, cd: 0,   canJump: false, canBlock: true,  label: 'Orco Soldado',     taunt: '¡TE VOY A APLASTAR!' },
+    no_muerto_abisal:   { hp: 6, speed: 60, scale: 0.76, r: 19, score: 115, ranged: false, cd: 0,   canJump: false, canBlock: false, label: 'No Muerto',        taunt: '¡ÚNETE A LA TUMBA!' },
+    espectro_sombra:    { hp: 5, speed: 64, scale: 0.74, r: 18, score: 130, ranged: true,  cd: 2.1, col: '#60a5fa', canJump: false, canBlock: false, label: 'Espectro',         taunt: '¡TU ALMA SE APAGARÁ!' },
+    hechicero_vacio:    { hp: 6, speed: 52, scale: 0.78, r: 19, score: 155, ranged: true,  cd: 2.0, col: '#c084fc', canJump: false, canBlock: true,  label: 'Hechicero',        taunt: '¡EL VACÍO TE RECLAMA!' },
+    guardian_hierro:    { hp: 10, speed: 46, scale: 0.84, r: 23, score: 185, ranged: false, cd: 0,  canJump: false, canBlock: true,  label: 'Guardián',         taunt: '¡NADIE CRUZA ESTE UMBRAL!' },
+    bestia_cornuda:     { hp: 11, speed: 64, scale: 0.88, r: 24, score: 210, ranged: false, cd: 0,  canJump: true,  canBlock: true,  label: 'Bestia Cornuda',   taunt: '¡TE VOY A DERROTAR!' },
+    centinela_ocular:   { hp: 6, speed: 58, scale: 0.72, r: 18, score: 165, ranged: true,  cd: 1.9, col: '#34d399', canJump: false, canBlock: false, label: 'Centinela',        taunt: '¡NO PUEDES ESCONDERTE!' },
+    // 5 nuevos enemigos con tira horizontal 768x96 (8 frames)
+    caballero_oscuro:   { hp: 9, speed: 56, scale: 0.86, r: 22, score: 175, ranged: false, cd: 0,   canJump: false, canBlock: true,  strip: true, spriteKey: 'mob_dark_knight', cell: 96, label: 'Caballero Oscuro', taunt: '¡MI ESPADA TE VENCERÁ!' },
+    berserker_rojo:     { hp: 7, speed: 82, scale: 0.84, r: 20, score: 160, ranged: false, cd: 0,   canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_berserker',   cell: 96, label: 'Berserker Rojo',   taunt: '¡TE VOY A DESTROZAR!' },
+    demonio_menor:      { hp: 7, speed: 60, scale: 0.86, r: 20, score: 170, ranged: true,  cd: 1.9, col: '#f97316', canJump: false, canBlock: false, strip: true, spriteKey: 'mob_demon', cell: 96, label: 'Demonio Menor', taunt: '¡ARDE ANTE MÍ!' },
+    espectro_sangre:    { hp: 6, speed: 68, scale: 0.82, r: 19, score: 165, ranged: true,  cd: 2.0, col: '#f43f5e', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_wraith',      cell: 96, label: 'Espectro Carmesí', taunt: '¡SANGRE POR SANGRE!' },
+    slime_vacio:        { hp: 5, speed: 58, scale: 0.78, r: 18, score: 110, ranged: true,  cd: 2.3, col: '#c084fc', canJump: true,  canBlock: false, strip: true, spriteKey: 'mob_void_slime',  cell: 96, label: 'Slime del Vacío',  taunt: '¡TE VOY A ABSORBER!' },
   };
 
   const HERO_FILTERS = ['Todos', 'Mágicos', 'Ágiles', 'Guerreros', 'Tanques'];
 
   const PHASE_META = {
-    1: { mood: 'war',    mobs: ['slime_agua', 'goblin_daga', 'orco_soldado'],                                      bossKind: 'bestia_cornuda',  bossName: 'BESTIA DEL BOSQUE',   hubStage: 1, lore: 'Ánima Errante, libera a los guerreros enjaulados en el Bosque Encantado y únelos a tu causa.' },
-    2: { mood: 'terror', mobs: ['esqueleto_guerrero', 'no_muerto_abisal', 'espectro_sombra'],                      bossKind: 'guardian_hierro', bossName: 'GUARDIÁN SEPULCRAL',  hubStage: 0, lore: 'Las Catacumbas guardan almas encadenadas. Cuidado: el Guardián bloquea ataques frontales.' },
-    3: { mood: 'war',    mobs: ['slime_agua', 'no_muerto_abisal', 'hechicero_vacio', 'orco_soldado'],              bossKind: 'hechicero_vacio', bossName: 'HECHICERO DEL VACÍO', hubStage: 0, lore: 'En el Pantano Corrupto el vacío llama. Cambia de huésped con Tab o el icono del Espíritu.' },
-    4: { mood: 'terror', mobs: ['guardian_hierro', 'bestia_cornuda', 'centinela_ocular', 'hechicero_vacio'],       bossKind: 'bestia_cornuda',  bossName: 'BESTIA ABISAL',       hubStage: 0, lore: 'Las Cavernas del Abismo hierven. Usa especiales y ataques en salto para romper escudos.' },
-    5: { mood: 'war',    mobs: ['guardian_hierro', 'hechicero_vacio', 'espectro_sombra', 'centinela_ocular', 'bestia_cornuda'], bossKind: 'dragon', bossName: 'DRAGÓN CARMESÍ', hubStage: 0, lore: 'La Fortaleza del Dragón arde bajo la Luna de Sangre. ¡Dirige a tu escuadrón contra el Dragón!' },
+    1: {
+      mood: 'war', mobs: ['slime_agua', 'slime_vacio', 'goblin_daga', 'orco_soldado', 'berserker_rojo'], bossKind: 'bestia_cornuda', bossName: 'BESTIA DEL BOSQUE', bossTaunt: '¡NO SALDRÁS VIVO DEL BOSQUE!', hubStage: 1,
+      chapter: 'ACTO I · EL CHOQUE DE REINOS',
+      lore: 'Tras la colisión de las naciones, el Bosque Encantado arde en caos. Dicen que el Dragón inició la guerra, pero sus huellas parecen demasiado cercanas...',
+      outro: 'La Bestia cae y el bosque calla. Entre las cenizas encuentras un emblema roto idéntico al que llevas contigo. Una sombra te sigue hacia las Catacumbas.',
+    },
+    2: {
+      mood: 'terror', mobs: ['esqueleto_guerrero', 'no_muerto_abisal', 'espectro_sombra', 'espectro_sangre', 'caballero_oscuro'], bossKind: 'guardian_hierro', bossName: 'GUARDIÁN SEPULCRAL', bossTaunt: '¡TU ALMA SE QUEDARÁ AQUÍ!', hubStage: 0,
+      chapter: 'ACTO II · ECOS DE LOS CAÍDOS',
+      lore: 'Las Catacumbas guardan los restos de quienes cayeron en la gran guerra entre mundos. Los muertos no te temen a ti... temen a la presencia que camina a tu lado.',
+      outro: 'El Guardián Sepulcral murmura tu nombre antes de desmoronarse. "No protejo una tumba... contengo un pecado". El rastro conduce al Pantano.',
+    },
+    3: {
+      mood: 'war', mobs: ['slime_vacio', 'no_muerto_abisal', 'hechicero_vacio', 'berserker_rojo', 'demonio_menor'], bossKind: 'hechicero_vacio', bossName: 'HECHICERO DEL VACÍO', bossTaunt: '¡TE VOY A DERROTAR CON EL VACÍO!', hubStage: 0,
+      chapter: 'ACTO III · GRIETAS DEL VACÍO',
+      lore: 'El Pantano Corrupto une dos naciones partidas en dos. Cada vez que cambias de huésped, tu reflejo en el agua oscura tarda un segundo en volver a mirarte.',
+      outro: 'El Hechicero ríe al caer: "El Dragón solo arde para tapar la grieta... la que alguien a tu lado abrió". Solo quedan dos reinos antes del final.',
+    },
+    4: {
+      mood: 'terror', mobs: ['caballero_oscuro', 'guardian_hierro', 'bestia_cornuda', 'espectro_sangre', 'demonio_menor'], bossKind: 'bestia_cornuda', bossName: 'BESTIA ABISAL', bossTaunt: '¡CAERÁS EN EL ABISMO!', hubStage: 0,
+      chapter: 'ACTO IV · CENIZAS DE HUMANIDAD',
+      lore: 'Las Cavernas del Abismo hierven bajo el eco de mil batallas. La humanidad agoniza y el cielo rojo se abre hacia la morada del Dragón Carmesí.',
+      outro: 'Una voz idéntica a la tuya susurra desde el silencio: "Ya casi llegas... solo falta eliminar al último obstáculo". La Fortaleza del Dragón aguarda.',
+    },
+    5: {
+      mood: 'war', mobs: ['caballero_oscuro', 'berserker_rojo', 'demonio_menor', 'espectro_sangre', 'guardian_hierro', 'bestia_cornuda'], bossKind: 'dragon', bossName: 'DRAGÓN CARMESÍ', bossTaunt: '¡SOY TU FIN! ¡TE VOY A DERROTAR!', hubStage: 0,
+      chapter: 'ACTO FINAL · LA FORTALEZA CARMESÍ',
+      lore: 'Los reinos en colisión convergen aquí. Reúne hasta tres héroes y enfréntate al Dragón que trae caos y destrucción... o descubre por fin la verdad.',
+      outro: 'El Dragón cae... y el silencio lo revela todo.',
+    },
   };
 
   // ==================== CACHÉ DE IMÁGENES ====================
@@ -243,6 +280,8 @@
     data: null, dataLoaded: false,
     selectedHeroId: localStorage.getItem(HERO_KEY) || 'knight_crimson',
     heroFilter: 'Todos',
+    theme: localStorage.getItem(THEME_KEY) || 'dark',
+    cutinTimer: 0, stageCutinDone: false,
     phaseIdx: 0, stageIdx: 0,
     arena: { left: 28, right: 612, top: 215, bottom: 338 },
     score: 0,
@@ -257,7 +296,8 @@
     soulKeys: 0,
     spirit: { x: 110, y: 200, trail: [], transferring: false, fx: 0, fy: 0, tx: 0, ty: 0, toIdx: 0, t: 0, dur: 0.22 },
     cages: [],
-    platforms: [], crates: [], puzzle: null, shockwaves: [],
+    crates: [], shockwaves: [], hazards: [],
+    exitDoor: { active: false, x: W - 46, y: 270, nextP: 0, nextS: 0, isFinal: false },
     npcs: [], nearbyNpc: null,
     enemies: [], corpses: [],
     projectiles: [], playerProjs: [],
@@ -318,17 +358,6 @@
     a.maxRes = rs.maxRes;
     a.res = rs.resType === 'fury' ? 0 : rs.maxRes;
     a.reloadTimer = 0;
-    a.groundZ = 0;
-  }
-
-  function getGroundZ(x, y, curZ) {
-    let best = 0;
-    for (const pl of game.platforms) {
-      if (x >= pl.x - 4 && x <= pl.x + pl.w + 4 && Math.abs(y - pl.y) <= pl.depth && curZ >= pl.z - 8) {
-        if (pl.z > best) best = pl.z;
-      }
-    }
-    return best;
   }
 
   function makeAlly(hero, x, y) {
@@ -339,7 +368,7 @@
     return {
       hero,
       spec,
-      x, y, z: 0, vz: 0, groundZ: 0,
+      x, y, z: 0, vz: 0,
       resType: rs.resType, maxRes: rs.maxRes, res: rs.resType === 'fury' ? 0 : rs.maxRes, reloadTimer: 0,
       facing: 1, moving: false, runPhase: Math.random() * 4,
       hp: 5, maxHp: 5, alive: true,
@@ -423,7 +452,17 @@
   // ==================== JAULAS DE RESCATE ====================
   function spawnStageCage() {
     game.cages = [];
-    if (!game.data || game.squad.length >= MAX_SQUAD) return;
+    if (!game.data) return;
+    const isFinalPhase = game.phaseIdx === 4;
+    const cap = isFinalPhase ? MAX_SQUAD : 2;
+    if (game.squad.length >= cap) return;
+    // Fases 1-4: 1 jaula solo al final de la fase (stageIdx === 4)
+    // Fase 5 (Dragón): jaula en zonas 2, 4 y (si falta) 5 para juntar 3 héroes
+    const allowedStage = isFinalPhase
+      ? (game.stageIdx === 1 || game.stageIdx === 3 || game.stageIdx === 4)
+      : (game.stageIdx === 4);
+    if (!allowedStage) return;
+
     const owned = new Set(game.squad.map((a) => a.hero.id));
     const available = game.data.heroes.filter((h) => !owned.has(h.id));
     if (!available.length) return;
@@ -450,7 +489,8 @@
     addBurst(cage.x, cage.y - 24, '#fde047', 24, 165);
     addBurst(cage.x, cage.y - 24, '#67e8f9', 16, 130);
 
-    if (game.squad.length < MAX_SQUAD) {
+    const cap = game.phaseIdx === 4 ? MAX_SQUAD : 2;
+    if (game.squad.length < cap) {
       const ally = makeAlly(cage.hero, cage.x, cage.y);
       game.squad.push(ally);
       addFloatText(cage.x, cage.y - 68, `¡${cage.hero.name.toUpperCase()} SE UNE!`, '#fde047', true);
@@ -553,6 +593,24 @@
     document.getElementById('miniGameModal')?.classList.remove('mg-in-dialogue');
   }
 
+  function playStorySequence(beats, finalChoices = null) {
+    if (!beats || !beats.length) return;
+    let i = 0;
+    const show = () => {
+      const b = beats[i];
+      if (b.mood) sfx.setMood(b.mood);
+      const isLast = i === beats.length - 1;
+      const choices = isLast
+        ? (finalChoices || [{ label: '⚔ Continuar', primary: true, onClick: () => closeDialogue() }])
+        : [
+            { label: 'Siguiente ▸', primary: true, onClick: () => { i++; show(); } },
+            { label: 'Saltar', onClick: () => { i = beats.length - 1; show(); } },
+          ];
+      openDialogue(b.speaker, b.portrait, b.text, choices, b.voice || 175, b.wave || 'triangle');
+    };
+    show();
+  }
+
   function openPhasePickerDialogue(npc) {
     const choices = (game.data?.phases || []).map((ph, i) => ({
       label: `F${ph.phase}: ${ph.name.split(' ')[0]}`,
@@ -583,13 +641,13 @@
         { label: 'Cerrar', onClick: () => closeDialogue() },
       ], npc.voice, npc.wave);
     } else if (npc.id === 'lyra') {
-      openDialogue(npc.name, npc.portraitSrc, `Tu espíritu habita ahora en ${h.name}. Aliados en escuadrón: ${game.squad.length}/${MAX_SQUAD}. ¿Deseas cambiar tu huésped inicial?`, [
+      openDialogue(npc.name, npc.portraitSrc, `Cuando los reinos colisionaron, una sombra se ató a tu alma. Ahora habitas en ${h.name} (escuadrón: ${game.squad.length}/${MAX_SQUAD}). ¿Cambias de huésped?`, [
         { label: '🎭 Orden de Héroes', primary: true, onClick: () => { closeDialogue(); openHeroSelect(); } },
         { label: 'Cerrar', onClick: () => closeDialogue() },
       ], npc.voice, npc.wave);
     } else if (npc.id === 'sylvan') {
       const hurtAny = game.squad.some((a) => !a.alive || a.hp < a.maxHp);
-      openDialogue(npc.name, npc.portraitSrc, hurtAny ? 'Mis raíces curarán y revivirán a todo tu escuadrón de almas fieles.' : 'Todos tus huéspedes brillan sanos y enteros.', [
+      openDialogue(npc.name, npc.portraitSrc, hurtAny ? 'Incluso tras tanta guerra y destrucción, mis raíces sanarán a tu escuadrón... aunque noto una sombra oscura junto a ti.' : 'Tus héroes están sanos, pero la oscuridad junto a tu costado no deja de crecer.', [
         {
           label: hurtAny ? '♥ Sanar y revivir escuadrón' : '✔ Escuadrón sano',
           primary: hurtAny,
@@ -716,13 +774,67 @@
     updateHeroVisuals(); renderHeroSelectorGrid(); closeHeroSelect(); updateHud();
   }
 
+  function triggerEnemyCutin(enemy, quoteOverride = null, badgeLabel = null) {
+    const banner = document.getElementById('mgCutinBanner');
+    const cv = document.getElementById('mgCutinSprite');
+    const nameEl = document.getElementById('mgCutinName');
+    const quoteEl = document.getElementById('mgCutinQuote');
+    const badgeEl = document.getElementById('mgCutinBadge');
+    if (!banner || !cv || !enemy) return;
+
+    const sp = BESTIARY_SPECS[enemy.kind] || {};
+    const cctx = cv.getContext('2d');
+    if (cctx) {
+      cctx.clearRect(0, 0, cv.width, cv.height);
+      cctx.imageSmoothingEnabled = false;
+      if (enemy.isDragon && sprites.dragon_attack?.complete) {
+        cctx.drawImage(sprites.dragon_attack, 3 * DRAGON_SIZE, 0, DRAGON_SIZE, DRAGON_SIZE, 0, 0, cv.width, cv.height);
+      } else if (sp.strip && sprites[sp.spriteKey]?.complete) {
+        cctx.drawImage(sprites[sp.spriteKey], 3 * (sp.cell || 96), 0, sp.cell || 96, sp.cell || 96, 0, 0, cv.width, cv.height);
+      } else if (sprites[`best_${enemy.kind}`]?.complete) {
+        cctx.drawImage(sprites[`best_${enemy.kind}`], 1 * BEST_CELL, 1 * BEST_CELL, BEST_CELL, BEST_CELL, 0, 0, cv.width, cv.height);
+      }
+    }
+    const label = enemy.boss ? (enemy.bossName || sp.label || 'JEFE') : (sp.label || enemy.kind).toUpperCase();
+    if (badgeEl) badgeEl.textContent = badgeLabel || (enemy.boss ? '⚔ JEFE DE FASE' : '✦ DESAFIANTE');
+    if (nameEl) nameEl.textContent = label;
+    if (quoteEl) quoteEl.textContent = quoteOverride || sp.taunt || '¡TE VOY A DERROTAR!';
+
+    banner.classList.remove('hidden', 'is-playing');
+    void banner.offsetWidth;
+    banner.classList.add('is-playing');
+    game.cutinTimer = 1.9;
+    if (enemy.boss) { sfx.drum(0.11, 72); sfx.voiceShout(98, 'sawtooth'); }
+    else sfx.voiceShout(155, 'triangle');
+  }
+
+  function applyTheme(mode, notify = false) {
+    const t = mode === 'kawaii' ? 'kawaii' : 'dark';
+    game.theme = t;
+    localStorage.setItem(THEME_KEY, t);
+    const modal = document.getElementById('miniGameModal');
+    modal?.classList.toggle('mg-theme-kawaii', t === 'kawaii');
+    document.getElementById('mgThemeKawaiiBtn')?.classList.toggle('is-theme-active', t === 'kawaii');
+    document.getElementById('mgThemeDarkBtn')?.classList.toggle('is-theme-active', t === 'dark');
+    if (notify) {
+      sfx.pickup();
+      const act = getActiveAlly();
+      if (act) addFloatText(act.x, act.y - 68, t === 'kawaii' ? '🌸 ¡MODO KAWAII!' : '💀 MODO DARK', t === 'kawaii' ? '#f9a8d4' : '#e2e8f0', true);
+    }
+  }
+
+  function setTheme(mode) { applyTheme(mode, true); }
+
   // ==================== TRANSICIONES ====================
   function enterHub(showWelcome = true) {
     closeDialogue();
     game.mode = 'hub'; game.paused = false; game.stageCleared = false;
     game.enemies = []; game.corpses = []; game.projectiles = []; game.playerProjs = [];
     game.pickups = []; game.rings = []; game.vfx = []; game.cages = [];
-    game.platforms = []; game.crates = []; game.puzzle = null; game.shockwaves = [];
+    game.crates = []; game.shockwaves = []; game.hazards = [];
+    game.exitDoor.active = false;
+    game.cutinTimer = 0; game.stageCutinDone = false;
+    document.getElementById('mgCutinBanner')?.classList.add('hidden');
     const ph = getCurrentPhase(); const pnum = ph ? ph.phase : 1;
     const st = ph ? (ph.stages[PHASE_META[pnum]?.hubStage ?? 0] || ph.stages[0]) : null;
     if (st) { getCachedImage(st.src); syncArenaBounds(st); }
@@ -743,49 +855,40 @@
     game.score = 0; game.combo = 0; game.comboTimer = 0;
     game.phaseIdx = 0; game.stageIdx = 0;
     initSquad();
-    enterHub(true);
+    enterHub(false);
+    const h = getSelectedHero(); const spec = getHeroSpec(h);
+    playStorySequence([
+      {
+        speaker: 'CRÓNICA DEL COLAPSO',
+        portrait: '/static/img/game/ui/ico_spirit.png',
+        text: 'Hace tiempo, los reinos entraron en colisión. Mundos de otras naciones entraron en guerra, muerte y destrucción...',
+        voice: 145, wave: 'sine', mood: 'terror',
+      },
+      {
+        speaker: 'TU MISIÓN',
+        portrait: h.portrait,
+        text: 'Tu objetivo es salvar a la humanidad del Dragón Carmesí que trae caos y destrucción... aunque una sombra familiar nunca se aparta de tu costado.',
+        voice: spec.voice, wave: spec.wave, mood: 'peaceful',
+      },
+    ], [{ label: '⚔ Comenzar', primary: true, onClick: () => closeDialogue() }]);
   }
 
-  function spawnStageLayout(pnum, isBoss) {
-    const aTop = game.arena.top;
+  function spawnStageCrates(isBoss) {
     const aBot = game.arena.bottom;
+    const aTop = game.arena.top;
     const yMid = Math.round((aTop + aBot) / 2);
-    const yLow = Math.round(aTop + (aBot - aTop) * 0.34);
-    const yHigh = Math.round(aTop + (aBot - aTop) * 0.68);
-    game.platforms = isBoss ? [
-      { x: 76, y: yLow + 6, w: 112, depth: 24, z: 42 },
-      { x: W - 188, y: yLow + 6, w: 112, depth: 24, z: 42 },
-      { x: W / 2 - 58, y: yLow - 6, w: 116, depth: 22, z: 72 },
-    ] : [
-      { x: 88, y: yHigh, w: 114, depth: 24, z: 40 },
-      { x: W - 208, y: yLow + 10, w: 116, depth: 24, z: 42 },
-      { x: W / 2 - 62, y: yLow, w: 124, depth: 24, z: 68 },
-    ];
     game.crates = [
-      { x: 165, y: Math.min(aBot - 8, yHigh + 12), z: 0, hp: 2, maxHp: 2, shake: 0, broken: false },
-      { x: game.platforms[1].x + Math.round(game.platforms[1].w * 0.5), y: game.platforms[1].y, z: game.platforms[1].z, hp: 2, maxHp: 2, shake: 0, broken: false },
+      { x: 185, y: Math.min(aBot - 8, yMid + 22), hp: 2, maxHp: 2, shake: 0, broken: false },
+      { x: isBoss ? W - 210 : W - 135, y: Math.max(aTop + 14, yMid - 16), hp: 2, maxHp: 2, shake: 0, broken: false },
     ];
-    if (!isBoss) {
-      game.crates.push({ x: W - 110, y: Math.min(aBot - 8, yHigh + 6), z: 0, hp: 2, maxHp: 2, shake: 0, broken: false });
-    }
-    const highPlat = game.platforms[2];
-    game.puzzle = {
-      solved: false,
-      rewardPos: { x: highPlat.x + highPlat.w / 2, y: highPlat.y, z: highPlat.z },
-      nodes: [
-        { x: 118, y: Math.min(aBot - 10, yMid + 26), z: 0, lit: false },
-        { x: highPlat.x + Math.round(highPlat.w * 0.5), y: highPlat.y, z: highPlat.z, lit: false },
-      ],
-    };
-    game.shockwaves = [];
   }
 
   function breakCrate(cr) {
     if (!cr || cr.broken) return;
     cr.broken = true;
     sfx.guardBreak();
-    addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 14, 120);
-    addBurst(cr.x, cr.y - 12 - cr.z, '#fde047', 6, 90);
+    addBurst(cr.x, cr.y - 12, '#c28141', 14, 120);
+    addBurst(cr.x, cr.y - 12, '#fde047', 6, 90);
     const hasClosedCage = game.cages.some((c) => !c.opened);
     const r = Math.random();
     let kind = 'orb';
@@ -793,118 +896,121 @@
     else if (r < 0.58) kind = 'orb';
     else if (r < 0.82) kind = 'chest';
     else kind = 'gold';
-    game.pickups.push({ x: cr.x, y: cr.y, z: cr.z || 0, kind, life: 16 });
-    addFloatText(cr.x, cr.y - 34 - cr.z, '¡BOTÍN!', '#fde047', false);
-  }
-
-  function lightPuzzleNode(nd) {
-    if (!game.puzzle || game.puzzle.solved || nd.lit) return;
-    nd.lit = true;
-    sfx.pickup();
-    addRing(nd.x, nd.y - 10 - nd.z, 54, '#38bdf8', 0.4);
-    addBurst(nd.x, nd.y - 16 - nd.z, '#7dd3fc', 14, 120);
-    addFloatText(nd.x, nd.y - 44 - nd.z, '◆ RUNA ACTIVA', '#7dd3fc', true);
-    if (game.puzzle.nodes.every((n) => n.lit)) {
-      game.puzzle.solved = true;
-      sfx.rescue();
-      game.shake = 9;
-      addScore(300);
-      addFloatText(W / 2, game.arena.top - 22, '⚡ RAYO RÚNICO +300 ⚡', '#fde047', true);
-      game.enemies.forEach((e) => {
-        e.stunTimer = Math.max(e.stunTimer, 2.0);
-        addRing(e.x, e.y - 16, 62, '#7dd3fc', 0.45);
-        addBurst(e.x, e.y - 32, '#e0f2fe', 16, 150);
-        hitEnemy(e, 6, 0, 0, true);
-      });
-      processEnemyDeaths();
-      const rp = game.puzzle.rewardPos;
-      game.pickups.push({ x: rp.x, y: rp.y, z: rp.z, kind: 'chest', life: 22 });
-      addFloatText(rp.x, rp.y - 48 - rp.z, '¡COFRE SECRETO!', '#fde047', true);
-      updateHud();
-    }
+    game.pickups.push({ x: cr.x, y: cr.y, kind, life: 16 });
+    addFloatText(cr.x, cr.y - 34, '¡BOTÍN!', '#fde047', false);
   }
 
   function startStage(pIdx, sIdx) {
     closeDialogue();
-    game.phaseIdx = pIdx % (game.data?.phases?.length || 5);
+    const prevPhase = game.phaseIdx;
+    const nextPhase = pIdx % (game.data?.phases?.length || 5);
+    game.phaseIdx = nextPhase;
     game.stageIdx = sIdx % 5;
     game.mode = 'combat'; game.paused = false; game.stageCleared = false;
     game.enemies = []; game.corpses = []; game.projectiles = []; game.playerProjs = [];
-    game.pickups = []; game.rings = []; game.vfx = []; game.shockwaves = [];
+    game.pickups = []; game.rings = []; game.vfx = []; game.shockwaves = []; game.hazards = [];
+    game.exitDoor.active = false;
+    game.cutinTimer = 0; game.stageCutinDone = false;
+    document.getElementById('mgCutinBanner')?.classList.add('hidden');
     const st = getCurrentStage();
     if (st) { getCachedImage(st.src); syncArenaBounds(st); }
     if (!game.squad.length) initSquad();
+    let dismissedAlly = false;
+    if (nextPhase !== prevPhase && game.squad.length > 1) {
+      const keeper = getActiveAlly() || game.squad[0];
+      game.squad = [keeper];
+      game.activeIdx = 0;
+      dismissedAlly = true;
+    }
     const yMid = Math.round((game.arena.top + game.arena.bottom) / 2);
     game.squad.forEach((a, i) => {
       if (!a.alive) { a.alive = true; a.hp = 2; }
       a.x = Math.max(42, 108 - i * 24); a.y = yMid + (i % 2 === 0 ? 8 : -10);
-      a.z = 0; a.vz = 0; a.groundZ = 0; a.facing = 1; a.blocking = false;
+      a.z = 0; a.vz = 0; a.facing = 1; a.blocking = false;
     });
     if (!game.squad[game.activeIdx]?.alive) game.activeIdx = 0;
+    if (dismissedAlly) addFloatText(140, yMid - 64, 'Tu aliado regresa al Santuario', '#f4b8c8', true);
     const pnum = st ? st.phase : 1;
     const meta = PHASE_META[pnum] || PHASE_META[1];
     const isBoss = st && st.type === 'arena_jefe';
-    spawnStageLayout(pnum, isBoss);
+    spawnStageCrates(isBoss);
     spawnStageCage();
     game.stageBanner = 2.2;
 
     sfx.setMood(isBoss ? 'boss' : meta.mood);
     sfx.portal();
 
-    game.spawnLeft = isBoss ? 5 + game.phaseIdx : 7 + game.phaseIdx * 3 + game.stageIdx;
+    game.spawnLeft = isBoss ? 6 + game.phaseIdx : 8 + game.phaseIdx * 3 + game.stageIdx;
     game.spawnTimer = 0.5;
 
     if (isBoss) {
       const isDrag = meta.bossKind === 'dragon';
-      const maxHp = isDrag ? 115 : 44 + pnum * 12;
+      const maxHp = isDrag ? 135 : 54 + pnum * 14;
       const bx = W - 115; const by = yMid;
       const bSpec = BESTIARY_SPECS[meta.bossKind] || { scale: 1.15, canJump: false, canBlock: true };
-      game.enemies.push({
+      const bossEnt = {
         kind: meta.bossKind, boss: true, bossName: meta.bossName, isDragon: isDrag,
         x: bx, y: by, z: 0, vz: 0, hp: maxHp, maxHp,
-        speed: isDrag ? 62 : 58,
+        speed: isDrag ? 68 : 64,
         scale: isDrag ? 1.78 : (bSpec.scale * 1.56),
         radius: isDrag ? 42 : 30,
         canJump: !isDrag && bSpec.canJump, canBlock: !isDrag,
         hitFlash: 0, hurtTimer: 0, windupTimer: 0, attackAnim: 0,
         attackDur: isDrag ? 0.72 : 0.45,
-        blocking: false, blockTimer: 0, blockCd: 3.6, jumpCd: 3.2,
-        shootCd: 1.4, meleeCd: 0.85, shockCd: isDrag ? 4.4 : 5.2,
+        blocking: false, blockTimer: 0, blockCd: 3.4, jumpCd: 3.0,
+        shootCd: 1.35, meleeCd: 0.8, shockCd: isDrag ? 4.0 : 4.6, hazardCd: 3.2,
+        dashTimer: 0, dashDx: -1, summoned: false, phase2Cutin: false,
         facing: -1, walkPhase: 0,
         slowTimer: 0, rootTimer: 0, burnTimer: 0, markTimer: 0, stunTimer: 0,
-        score: 1200 + pnum * 350,
-      });
+        score: 1400 + pnum * 400,
+      };
+      game.enemies.push(bossEnt);
       spawnVfx('fx_dust', bx, by + 6, 6, 64, 64, 12, isDrag ? 2.1 : 1.5, 1);
+      game.stageCutinDone = true;
+      setTimeout(() => { if (game.mode === 'combat' && game.enemies.includes(bossEnt)) triggerEnemyCutin(bossEnt, meta.bossTaunt || '¡TE VOY A DERROTAR!', '⚔ JEFE DE FASE'); }, 220);
     }
 
     updateOverlays(); updateHud(); renderSquadBar(); sfx.startBgm();
+    if (game.stageIdx === 0 && meta.chapter) {
+      const h = getSelectedHero(); const spec = getHeroSpec(h);
+      openDialogue(
+        meta.chapter, h.portrait, meta.lore,
+        [{ label: '⚔ Avanzar', primary: true, onClick: () => closeDialogue() }],
+        spec.voice, spec.wave
+      );
+    }
   }
 
-  function spawnEnemy() {
+  function spawnEnemy(forcedX = null, forcedY = null) {
     const ph = getCurrentPhase(); const pnum = ph ? ph.phase : 1;
     const pool = (PHASE_META[pnum] || PHASE_META[1]).mobs;
     const kind = pool[Math.floor(Math.random() * pool.length)];
     const sp = BESTIARY_SPECS[kind] || BESTIARY_SPECS.goblin_daga;
     const fromRight = Math.random() < 0.75;
-    const x = fromRight ? W - 26 : 30;
-    const y = game.arena.top + 8 + Math.random() * (game.arena.bottom - game.arena.top - 16);
-    const eHp = Math.round((sp.hp + pnum * 1.4) * 1.35);
+    const x = forcedX !== null ? forcedX : (fromRight ? W - 26 : 30);
+    const y = forcedY !== null ? forcedY : (game.arena.top + 8 + Math.random() * (game.arena.bottom - game.arena.top - 16));
+    const eHp = Math.round((sp.hp + pnum * 1.6) * 1.55);
 
-    game.enemies.push({
+    const eEnt = {
       kind, boss: false, isDragon: false,
       x, y, z: 0, vz: 0,
       hp: eHp, maxHp: eHp,
-      speed: sp.speed + pnum * 2 + 6, scale: sp.scale, radius: sp.r, ranged: sp.ranged,
+      speed: sp.speed + pnum * 2 + 10, scale: sp.scale, radius: sp.r, ranged: sp.ranged,
       projCol: sp.col || '#fb923c',
       canJump: sp.canJump, canBlock: sp.canBlock,
       hitFlash: 0, hurtTimer: 0, windupTimer: 0, attackAnim: 0, attackDur: 0.36,
-      blocking: false, blockTimer: 0, blockCd: 2.5 + Math.random() * 2.2,
-      jumpCd: 2.0 + Math.random() * 2.2,
-      shootCd: (sp.cd || 2.1) * (0.62 + Math.random() * 0.55),
-      meleeCd: 0.55, facing: fromRight ? -1 : 1, walkPhase: Math.random() * 6,
+      blocking: false, blockTimer: 0, blockCd: 2.3 + Math.random() * 2.0,
+      jumpCd: 1.9 + Math.random() * 2.1,
+      shootCd: (sp.cd || 2.0) * (0.58 + Math.random() * 0.5),
+      meleeCd: 0.5, facing: fromRight ? -1 : 1, walkPhase: Math.random() * 6,
       slowTimer: 0, rootTimer: 0, burnTimer: 0, markTimer: 0, stunTimer: 0,
       score: sp.score,
-    });
+    };
+    game.enemies.push(eEnt);
+    if (!forcedX && !game.stageCutinDone && !game.dialogueOpen && game.cutinTimer <= 0) {
+      game.stageCutinDone = true;
+      triggerEnemyCutin(eEnt, sp.taunt || '¡TE VOY A DERROTAR!', '✦ DESAFIANTE');
+    }
   }
 
   // ==================== VFX / COMBATE ====================
@@ -1011,10 +1117,9 @@
       a.res = Math.max(0, a.res - 12);
     }
 
-    const highMult = a.z >= 36 ? 1.25 : 1;
-    const spiritBoost = (isPossessed ? 1.3 : 0.85) * highMult;
+    const spiritBoost = isPossessed ? 1.3 : 0.85;
     const isHammer = h.classKey === 'knight_crimson' && a.powerTimer > 0;
-    const isAir = a.z > (a.groundZ || 0) + 8;
+    const isAir = a.z > 8;
     a.attackDur = isHammer ? 0.22 : Math.max(0.18, spec.cd - 0.03);
     a.attackCd = (isHammer ? 0.23 : spec.cd) * (isPossessed ? 1 : 1.45);
     a.attackAnim = a.attackDur;
@@ -1027,7 +1132,7 @@
         dmg: Math.max(1, Math.round(spec.dmg * spiritBoost)),
         col: spec.projCol,
         size: h.classKey === '03_piromante' ? 11 : 8,
-        pierce: false, heavy: isAir || highMult > 1, life: 1.8, hitIds: new Set(),
+        pierce: false, heavy: isAir, life: 1.8, hitIds: new Set(),
       });
       if (isPossessed) updateHud();
       return;
@@ -1048,7 +1153,7 @@
     const reachY = a.y - 16 - a.z;
     if (isHammer) spawnVfx('fx_dust', reachX, a.y + 2 - a.z, 6, 64, 64, 16, 0.95, a.facing);
 
-    // Golpear jaulas, cajas destructibles y runas
+    // Golpear jaulas y cajas destructibles
     if (isPossessed) {
       for (const cg of game.cages) {
         if (!cg.opened && Math.hypot(cg.x - reachX, cg.y - (a.y - 16)) < 48) {
@@ -1058,15 +1163,10 @@
         }
       }
       for (const cr of game.crates) {
-        if (!cr.broken && Math.hypot(cr.x - reachX, (cr.y - 12 - cr.z) - reachY) < 46) {
+        if (!cr.broken && Math.hypot(cr.x - reachX, (cr.y - 12) - reachY) < 46) {
           cr.hp--; cr.shake = 0.2; sfx.hit();
-          addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 6, 85);
+          addBurst(cr.x, cr.y - 12, '#c28141', 6, 85);
           if (cr.hp <= 0) breakCrate(cr);
-        }
-      }
-      if (game.puzzle && !game.puzzle.solved) {
-        for (const nd of game.puzzle.nodes) {
-          if (!nd.lit && Math.hypot(nd.x - reachX, (nd.y - 12 - nd.z) - reachY) < 48) lightPuzzleNode(nd);
         }
       }
     }
@@ -1187,10 +1287,10 @@
   }
 
   function performJump(a) {
-    if (!a || !a.alive || a.z > (a.groundZ || 0) + 1) return;
-    a.vz = 310;
+    if (!a || !a.alive || a.z > 0) return;
+    a.vz = 285;
     if (a === getActiveAlly()) sfx.jump();
-    spawnVfx('fx_dust', a.x, a.y + 2 - a.z, 6, 64, 64, 18, 0.65, a.facing);
+    spawnVfx('fx_dust', a.x, a.y + 2, 6, 64, 64, 18, 0.65, a.facing);
   }
 
   function performDash(a) {
@@ -1338,17 +1438,48 @@
     const isFinalVictory = game.phaseIdx === 4 && isLastOfPhase;
     const nextP = isLastOfPhase ? (game.phaseIdx + 1) % 5 : game.phaseIdx;
     const nextS = isLastOfPhase ? 0 : game.stageIdx + 1;
+    const yMid = Math.round((game.arena.top + game.arena.bottom) / 2);
+    game.exitDoor = { active: true, x: W - 46, y: yMid, nextP, nextS, isFinal: isFinalVictory };
     const h = getSelectedHero(); const spec = getHeroSpec(h);
+    const ph = getCurrentPhase(); const pnum = ph ? ph.phase : 1;
+    const meta = PHASE_META[pnum] || PHASE_META[1];
+
+    if (isFinalVictory) {
+      playStorySequence([
+        {
+          speaker: 'DRAGÓN CARMESÍ',
+          portrait: '/static/img/game/dragon_icon.png',
+          text: 'Al caer el dragón, su voz retumba entre las cenizas: "Yo no causé la colisión de mundos... solo contenía la destrucción que trajiste contigo."',
+          voice: 95, wave: 'sawtooth',
+        },
+        {
+          speaker: 'LA SOMBRA A TU LADO',
+          portrait: '/static/img/game/ui/ico_spirit.png',
+          text: 'Miras a tu costado. El espíritu que te acompañó en cada batalla se detiene frente a ti... y al disiparse la niebla, refleja tu propio rostro.',
+          voice: 128, wave: 'sine', mood: 'terror',
+        },
+        {
+          speaker: 'EL VERDADERO ENEMIGO',
+          portrait: h.portrait,
+          text: `Te das cuenta de la verdad: el verdadero enemigo siempre lo has tenido al lado tuyo... y eres tú mismo. (Puntuación final: ${game.score}).`,
+          voice: spec.voice, wave: spec.wave, mood: 'terror',
+        },
+      ], [
+        { label: '🔄 Nuevo Ciclo', primary: true, onClick: () => startMatch() },
+        { label: '🚪 Recorrer', onClick: () => { closeDialogue(); addFloatText(game.exitDoor.x - 16, game.exitDoor.y - 68, 'CRUZA EL FINAL →', '#fde047', true); } },
+        { label: '🏕 Santuario', onClick: () => enterHub(false) },
+      ]);
+      return;
+    }
 
     openDialogue(
-      isFinalVictory ? '¡ALMA TRIUNFANTE!' : 'ZONA DESPEJADA', h.portrait,
-      isFinalVictory
-        ? `¡Tu espíritu y tu escuadrón (${game.squad.length} héroes) vencieron al Dragón Carmesí! Puntos: ${game.score}.`
-        : isLastOfPhase
-          ? `¡Has purgado "${st?.phaseName || ''}"! ¿Avanzas al siguiente reino o regresas al Santuario?`
-          : `"${st?.name || ''}" ha caído. Aliados activos: ${game.squad.length}/${MAX_SQUAD}.`,
+      'ZONA DESPEJADA', h.portrait,
+      isLastOfPhase
+        ? `${meta.outro} Entra por la puerta →`
+        : `"${st?.name || ''}" despejada. Cierra el menú para explorar o entra por la puerta →`,
       [
-        { label: isFinalVictory ? '🔄 Nueva Campaña' : isLastOfPhase ? `➡ Fase ${nextP + 1}` : '➡ Siguiente Zona', primary: true, onClick: () => (isFinalVictory ? startMatch() : startStage(nextP, nextS)) },
+        { label: isLastOfPhase ? `➡ Fase ${nextP + 1}` : '➡ Siguiente Zona', primary: true, onClick: () => startStage(nextP, nextS) },
+        { label: '🚪 Recorrer', onClick: () => { closeDialogue(); addFloatText(game.exitDoor.x - 16, game.exitDoor.y - 68, 'ENTRA POR LA PUERTA →', '#fde047', true); } },
         { label: '🎭 Héroes', onClick: () => { closeDialogue(); openHeroSelect(); } },
         { label: '🏕 Santuario', onClick: () => enterHub(false) },
       ],
@@ -1367,6 +1498,10 @@
 
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 20);
     if (game.stageBanner > 0) game.stageBanner = Math.max(0, game.stageBanner - dt);
+    if (game.cutinTimer > 0) {
+      game.cutinTimer = Math.max(0, game.cutinTimer - dt);
+      if (game.cutinTimer <= 0) document.getElementById('mgCutinBanner')?.classList.add('hidden');
+    }
     if (game.mode === 'title' || game.mode === 'gameover' || game.paused) return;
     if (game.hitstop > 0) { game.hitstop = Math.max(0, game.hitstop - dt); return; }
 
@@ -1426,18 +1561,11 @@
         a.reloadTimer -= dt;
         if (a.reloadTimer <= 0) { a.reloadTimer = 0; a.res = a.maxRes; if (idx === game.activeIdx) updateHud(); }
       }
-      // Física vertical + aterrizaje en plataformas 2.5D
-      const prevZ = a.z;
-      const gZ = getGroundZ(a.x, a.y, a.z);
-      a.groundZ = gZ;
-      if (a.z > gZ || a.vz !== 0) {
+      // Física vertical lineal
+      if (a.z > 0 || a.vz !== 0) {
         a.z += a.vz * dt; a.vz -= 720 * dt;
-        const landZ = getGroundZ(a.x, a.y, prevZ);
-        if (a.vz <= 0 && a.z <= landZ) {
-          a.z = landZ; a.vz = 0; a.groundZ = landZ;
-          spawnVfx('fx_dust', a.x, a.y + 2 - a.z, 6, 64, 64, 18, 0.52, a.facing);
-        } else if (a.z <= 0) {
-          a.z = 0; a.vz = 0; a.groundZ = 0;
+        if (a.z <= 0) {
+          a.z = 0; a.vz = 0;
           spawnVfx('fx_dust', a.x, a.y + 2, 6, 64, 64, 18, 0.52, a.facing);
         }
       }
@@ -1449,7 +1577,7 @@
 
     // Control directo del huésped poseído
     const wantBlock = !game.dialogueOpen && game.mode === 'combat' && (input.blockHeld || input.keys.has('ShiftLeft') || input.keys.has('ShiftRight') || input.keys.has('KeyC'));
-    if (wantBlock && p.guardStamina > 2 && p.z <= (p.groundZ || 0) + 1) {
+    if (wantBlock && p.guardStamina > 2 && p.z === 0) {
       if (!p.wasBlocking) p.parryWindow = 0.24;
       p.blocking = true;
     } else p.blocking = false;
@@ -1503,19 +1631,20 @@
       }
       // Cajas destructibles (shake timer)
       for (const cr of game.crates) if (cr.shake > 0) cr.shake = Math.max(0, cr.shake - dt);
-      // Pedestales rúnicos: activar al acercarse en la misma altura
-      if (game.puzzle && !game.puzzle.solved) {
-        for (const nd of game.puzzle.nodes) {
-          if (!nd.lit && Math.hypot(p.x - nd.x, p.y - nd.y) < 32 && Math.abs(p.z - nd.z) < 26) {
-            lightPuzzleNode(nd);
-          }
-        }
+
+      // Puerta de salida al siguiente nivel
+      if (game.exitDoor.active && !game.dialogueOpen && Math.hypot(p.x - game.exitDoor.x, p.y - game.exitDoor.y) < 34) {
+        sfx.portal();
+        const { nextP, nextS, isFinal } = game.exitDoor;
+        game.exitDoor.active = false;
+        if (isFinal) startMatch(); else startStage(nextP, nextS);
+        return;
       }
 
-      if (!game.stageCleared) {
+      if (!game.stageCleared && !game.dialogueOpen && game.cutinTimer <= 0) {
         if (game.spawnLeft > 0) {
           game.spawnTimer -= dt;
-          if (game.spawnTimer <= 0) { spawnEnemy(); game.spawnLeft--; game.spawnTimer = Math.max(0.6, 1.45 - game.phaseIdx * 0.12); }
+          if (game.spawnTimer <= 0) { spawnEnemy(); game.spawnLeft--; game.spawnTimer = Math.max(0.48, 1.25 - game.phaseIdx * 0.12); }
         } else if (game.enemies.length === 0) onStageCleared();
       }
 
@@ -1543,18 +1672,11 @@
           }
           if (!remove) {
             for (const cr of game.crates) {
-              if (!cr.broken && Math.hypot(b.x - cr.x, b.y - (cr.y - 14 - cr.z)) < 26) {
+              if (!cr.broken && Math.hypot(b.x - cr.x, b.y - (cr.y - 14)) < 26) {
                 cr.hp--; cr.shake = 0.2; sfx.hit(); remove = true;
-                addBurst(cr.x, cr.y - 12 - cr.z, '#c28141', 6, 85);
+                addBurst(cr.x, cr.y - 12, '#c28141', 6, 85);
                 if (cr.hp <= 0) breakCrate(cr);
                 break;
-              }
-            }
-          }
-          if (!remove && game.puzzle && !game.puzzle.solved) {
-            for (const nd of game.puzzle.nodes) {
-              if (!nd.lit && Math.hypot(b.x - nd.x, b.y - (nd.y - 14 - nd.z)) < 26) {
-                lightPuzzleNode(nd); break;
               }
             }
           }
@@ -1565,7 +1687,7 @@
 
       // Enemigos (Bestiario con telegrafiado windup, salto y bloqueo)
       const livingSquad = game.squad.filter((a) => a.alive);
-      for (const e of game.enemies) {
+      if (!game.dialogueOpen && game.cutinTimer <= 0) for (const e of game.enemies) {
         if (e.hitFlash > 0) e.hitFlash -= dt; if (e.hurtTimer > 0) e.hurtTimer -= dt;
         if (e.attackAnim > 0) e.attackAnim -= dt; if (e.meleeCd > 0) e.meleeCd -= dt;
         if (e.slowTimer > 0) e.slowTimer -= dt; if (e.rootTimer > 0) e.rootTimer -= dt;
@@ -1576,11 +1698,17 @@
         // Física vertical de salto enemigo
         if (e.z > 0 || e.vz !== 0) {
           e.z += e.vz * dt; e.vz -= 640 * dt;
-          if (e.z <= 0) { e.z = 0; e.vz = 0; }
+          if (e.z <= 0) {
+            e.z = 0; e.vz = 0;
+            if (e.kind === 'orco_soldado' || e.kind === 'guardian_hierro' || e.kind === 'bestia_cornuda') {
+              spawnVfx('fx_dust', e.x, e.y + 4, 6, 64, 64, 16, 0.9, e.facing);
+              game.shockwaves.push({ x: e.x, y: e.y, r: 10, maxR: 95, spd: 120, color: '#f59e0b', hitSet: new Set() });
+            }
+          }
         }
         if (e.blocking) {
           e.blockTimer -= dt;
-          if (e.blockTimer <= 0) { e.blocking = false; e.blockCd = 3.2; }
+          if (e.blockTimer <= 0) { e.blocking = false; e.blockCd = 3.0; }
         }
 
         // Elegir aliado vivo más cercano
@@ -1590,18 +1718,53 @@
         e.walkPhase += dt * (e.boss ? 5.5 : 8);
 
         const immobile = e.hurtTimer > 0.1 || e.rootTimer > 0 || e.stunTimer > 0 || e.blocking;
-        const enraged = e.hp <= e.maxHp * (e.isDragon ? 0.5 : 0.4);
-        const spdMul = (e.slowTimer > 0 ? 0.45 : 1) * (enraged ? 1.18 : 1);
+        const enraged = e.hp <= e.maxHp * (e.isDragon ? 0.5 : 0.45);
+        const spdMul = (e.slowTimer > 0 ? 0.45 : 1) * (enraged ? 1.2 : 1);
 
-        // Ondas de choque del jefe (saltar a plataforma o brincar para esquivar)
+        // Jefes: refuerzos (<60% HP), cut-in Fase 2 (<50% HP), zonas explosivas, doble onda y embestida
         if (e.boss && !immobile) {
-          e.shockCd = (e.shockCd ?? 4.5) - dt;
+          if (!e.phase2Cutin && e.hp <= e.maxHp * 0.5) {
+            e.phase2Cutin = true;
+            triggerEnemyCutin(e, '¡BASTA DE JUEGOS! ¡TE VOY A DERROTAR!', '🔥 FURIA');
+          }
+          if (!e.summoned && e.hp <= e.maxHp * 0.6) {
+            e.summoned = true;
+            addFloatText(e.x, e.y - 84, '¡REFUERZOS!', '#f87171', true);
+            [-54, 54].forEach((ox) => {
+              const rx = Math.max(game.arena.left + 12, Math.min(game.arena.right - 12, e.x + ox));
+              spawnEnemy(rx, e.y + (ox < 0 ? 12 : -12));
+              spawnVfx('fx_dust', rx, e.y + 4, 6, 64, 64, 14, 1.0, 1);
+            });
+          }
+          e.shockCd = (e.shockCd ?? 4.2) - dt;
           if (e.shockCd <= 0) {
-            e.shockCd = (e.isDragon && enraged) ? 3.2 : (e.isDragon ? 4.4 : 5.2);
-            game.shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.isDragon ? 320 : 240, spd: e.isDragon ? 165 : 138, color: e.isDragon ? '#ef4444' : '#f59e0b', hitSet: new Set() });
-            game.shake = Math.max(game.shake, 5);
+            e.shockCd = (e.isDragon && enraged) ? 3.0 : (e.isDragon ? 4.0 : 4.6);
+            game.shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.isDragon ? 320 : 250, spd: e.isDragon ? 170 : 145, color: e.isDragon ? '#ef4444' : '#f59e0b', hitSet: new Set() });
+            if (enraged) {
+              game.shockwaves.push({ x: e.x, y: e.y, r: 4, maxR: e.isDragon ? 260 : 200, spd: e.isDragon ? 132 : 112, color: '#fb923c', hitSet: new Set() });
+              e.dashTimer = 0.28; e.dashDx = e.facing;
+              spawnVfx(e.isDragon ? 'fx_dragon_fire' : 'fx_dust', e.x, e.y - 6, 6, 64, e.isDragon ? 80 : 64, 14, 1.1, e.facing);
+            }
+            game.shake = Math.max(game.shake, 6);
             sfx.drum(0.09, 68);
           }
+          e.hazardCd = (e.hazardCd ?? 3.2) - dt;
+          if (e.hazardCd <= 0) {
+            e.hazardCd = enraged ? 2.5 : 3.5;
+            const count = enraged ? 3 : 2;
+            for (let k = 0; k < count; k++) {
+              const allyTarget = livingSquad[k % livingSquad.length] || p;
+              const hx = Math.max(game.arena.left + 20, Math.min(game.arena.right - 20, allyTarget.x + (k > 0 ? (Math.random() - 0.5) * 90 : 0)));
+              const hy = Math.max(game.arena.top + 10, Math.min(game.arena.bottom - 10, allyTarget.y + (k > 0 ? (Math.random() - 0.5) * 44 : 0)));
+              game.hazards.push({ x: hx, y: hy, r: 30, timer: 0.85, maxTimer: 0.85 });
+            }
+            addFloatText(e.x, e.y - 66, '¡CUIDADO!', '#fb923c', true);
+          }
+        }
+        if (e.dashTimer > 0) {
+          e.dashTimer -= dt;
+          e.x += (e.dashDx || e.facing) * 235 * dt;
+          if (Math.random() < 0.45) game.particles.push({ x: e.x, y: e.y - 10, vx: -(e.dashDx || e.facing) * 40, vy: -20, life: 0.25, maxLife: 0.25, size: 3, color: e.isDragon ? '#ef4444' : '#f59e0b' });
         }
 
         // Telegrafiado de ataque -> lanza golpe/proyectil al terminar windup
@@ -1611,15 +1774,24 @@
             e.attackAnim = e.attackDur || 0.36;
             if (e.ranged || e.boss) {
               const isDrag = e.isDragon;
-              const spread = isDrag ? (enraged ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2]) : (e.boss ? [-1, 0, 1] : [0]);
+              let spread;
+              if (isDrag) spread = enraged ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2];
+              else if (e.boss) spread = enraged ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
+              else if (enraged) spread = [-1, 0, 1];
+              else if (game.phaseIdx >= 2) spread = [-0.5, 0.5];
+              else spread = [0];
               if (isDrag) spawnVfx('fx_dragon_fire', e.x + e.facing * 44, e.y - 54, 7, 64, 80, 14, 1.35, e.facing);
               spread.forEach((k) => {
-                const a = Math.atan2(dy, dx) + k * (isDrag && enraged ? 0.2 : 0.25);
-                const ps = isDrag ? (enraged ? 188 : 174) : 165;
+                const a = Math.atan2(dy, dx) + k * (isDrag && enraged ? 0.2 : 0.23);
+                const ps = isDrag ? (enraged ? 192 : 178) : 170;
                 game.projectiles.push({ x: e.x + e.facing * (isDrag ? 28 : 20), y: e.y - (isDrag ? 44 : 28), vx: Math.cos(a) * ps, vy: Math.sin(a) * ps * 0.85, life: 4.2, col: e.projCol || (isDrag ? '#ef4444' : '#f97316'), size: isDrag ? 13 : 9 });
               });
-            } else if (dist < e.radius + 32 && target.z < 20) {
-              damageAlly(target, 1);
+            } else {
+              if (enraged && (e.kind === 'orco_soldado' || e.kind === 'guardian_hierro' || e.kind === 'bestia_cornuda')) {
+                spawnVfx('fx_dust', e.x + e.facing * 18, e.y + 2, 6, 64, 64, 16, 0.85, e.facing);
+                game.shockwaves.push({ x: e.x, y: e.y, r: 8, maxR: 95, spd: 120, color: '#f59e0b', hitSet: new Set() });
+              }
+              if (dist < e.radius + 32 && target.z < 20) damageAlly(target, 1);
             }
           }
           continue;
@@ -1656,6 +1828,24 @@
         e.y = Math.max(game.arena.top, Math.min(game.arena.bottom, e.y));
       }
       processEnemyDeaths();
+
+      // Zonas explosivas telegrafiadas de jefes
+      for (let i = game.hazards.length - 1; i >= 0; i--) {
+        const hz = game.hazards[i];
+        hz.timer -= dt;
+        if (hz.timer <= 0) {
+          spawnVfx('fx_dragon_fire', hz.x, hz.y - 12, 7, 64, 80, 15, 0.95, 1);
+          spawnVfx('fx_dust', hz.x, hz.y + 4, 6, 64, 64, 16, 0.95, 1);
+          addBurst(hz.x, hz.y - 12, '#ef4444', 12, 110);
+          game.shake = Math.max(game.shake, 7);
+          sfx.drum(0.085, 58);
+          for (const a of game.squad) {
+            if (!a.alive || a.z >= 24) continue;
+            if (Math.hypot(a.x - hz.x, (a.y - hz.y) * 1.4) < hz.r) damageAlly(a, 1);
+          }
+          game.hazards.splice(i, 1);
+        }
+      }
 
       // Ondas de choque del suelo (dañan aliados con z < 18)
       for (let i = game.shockwaves.length - 1; i >= 0; i--) {
@@ -1875,8 +2065,11 @@
   }
 
   function drawBestiaryEnemy(ctx, e, col, row, alpha = 1) {
-    const im = sprites[`best_${e.kind}`];
-    const dw = Math.round(BEST_CELL * e.scale); const dh = Math.round(BEST_CELL * e.scale);
+    const sp = BESTIARY_SPECS[e.kind];
+    const isStrip = !!(sp && sp.strip);
+    const im = isStrip ? sprites[sp.spriteKey] : sprites[`best_${e.kind}`];
+    const cell = isStrip ? (sp.cell || 96) : BEST_CELL;
+    const dw = Math.round(cell * e.scale); const dh = Math.round(cell * e.scale);
     const shScale = Math.max(0.45, 1 - (e.z || 0) / 90);
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(e.x), Math.round(e.y));
     if (!(row === 1 && col === 3)) {
@@ -1886,7 +2079,17 @@
     if (e.facing < 0) ctx.scale(-1, 1);
     if (im && im.complete && im.naturalWidth > 0) {
       if (e.hitFlash > 0) ctx.filter = 'brightness(2.5) saturate(0.2)';
-      ctx.drawImage(im, col * BEST_CELL, row * BEST_CELL, BEST_CELL, BEST_CELL, -Math.round(dw / 2), -Math.round(dh * 0.85), dw, dh);
+      if (isStrip) {
+        let fi = 0;
+        if (row === 1 && col === 3) fi = 7;
+        else if (row === 1 && col === 2) fi = 5;
+        else if (row === 1 && col === 0) fi = 3;
+        else if (row === 1 && col === 1) fi = 4;
+        else fi = 1 + (col % 2);
+        ctx.drawImage(im, fi * cell, 0, cell, cell, -Math.round(dw / 2), -Math.round(dh * 0.88), dw, dh);
+      } else {
+        ctx.drawImage(im, col * BEST_CELL, row * BEST_CELL, BEST_CELL, BEST_CELL, -Math.round(dw / 2), -Math.round(dh * 0.85), dw, dh);
+      }
     }
     ctx.restore();
 
@@ -1923,39 +2126,11 @@
     ctx.restore();
   }
 
-  function drawPlatforms(ctx) {
-    const palettes = [
-      { top: '#4b6043', side: '#2f2419', trim: '#86efac' },
-      { top: '#4a4e69', side: '#22223b', trim: '#94a3b8' },
-      { top: '#3c5a52', side: '#1f2924', trim: '#34d399' },
-      { top: '#5a3946', side: '#27141e', trim: '#f43f5e' },
-      { top: '#5c2c2c', side: '#261114', trim: '#f59e0b' },
-    ];
-    const pal = palettes[game.phaseIdx % palettes.length];
-    game.platforms.forEach((pl) => {
-      const py = Math.round(pl.y - pl.z);
-      ctx.save();
-      // Sombra en el suelo
-      ctx.fillStyle = 'rgba(0,0,0,0.34)';
-      ctx.beginPath(); ctx.ellipse(pl.x + pl.w / 2, pl.y + 4, pl.w * 0.48, 8, 0, 0, Math.PI * 2); ctx.fill();
-      // Pilares de apoyo pixelados
-      ctx.fillStyle = 'rgba(18,14,20,0.78)';
-      ctx.fillRect(pl.x + 10, py + 10, 8, Math.max(4, pl.z - 8));
-      ctx.fillRect(pl.x + pl.w - 18, py + 10, 8, Math.max(4, pl.z - 8));
-      // Cuerpo y borde superior biselado
-      ctx.fillStyle = pal.side; ctx.fillRect(pl.x, py + 5, pl.w, 10);
-      ctx.fillStyle = pal.top; ctx.fillRect(pl.x, py - 2, pl.w, 8);
-      ctx.fillStyle = pal.trim; ctx.fillRect(pl.x + 2, py - 2, pl.w - 4, 2);
-      ctx.strokeStyle = '#09090d'; ctx.lineWidth = 1.5; ctx.strokeRect(pl.x, py - 2, pl.w, 17);
-      ctx.restore();
-    });
-  }
-
   function drawCrate(ctx, cr) {
     if (cr.broken) return;
     const ox = cr.shake > 0 ? Math.sin(game.time * 65) * 2.5 : 0;
     const cx = Math.round(cr.x + ox);
-    const cy = Math.round(cr.y - cr.z);
+    const cy = Math.round(cr.y);
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(cx, cy + 1, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#784821'; ctx.fillRect(cx - 12, cy - 22, 24, 22);
@@ -1965,29 +2140,41 @@
     ctx.restore();
   }
 
-  function drawPuzzle(ctx) {
-    if (!game.puzzle) return;
-    const { nodes, solved } = game.puzzle;
-    if (nodes.length === 2 && (nodes[0].lit || nodes[1].lit) && !solved) {
-      ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,0.28)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(nodes[0].x, nodes[0].y - nodes[0].z - 14); ctx.lineTo(nodes[1].x, nodes[1].y - nodes[1].z - 14); ctx.stroke(); ctx.restore();
+  function drawExitDoor(ctx) {
+    if (!game.exitDoor.active) return;
+    const { x, y, isFinal } = game.exitDoor;
+    const pulse = 1 + Math.sin(game.time * 6) * 0.08;
+    const bSheet = sprites.brazier_sheet;
+    const bFrame = Math.floor(game.time * 9) % 6;
+    ctx.save();
+    // Resplandor mágico de la puerta
+    const pg = ctx.createRadialGradient(x, y - 24, 4, x, y - 24, 52 * pulse);
+    pg.addColorStop(0, isFinal ? 'rgba(253,224,71,0.72)' : 'rgba(168,85,247,0.62)');
+    pg.addColorStop(0.55, 'rgba(244,184,200,0.28)');
+    pg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pg; ctx.fillRect(x - 56, y - 78, 112, 108);
+    // Arco de piedra/madera medieval
+    ctx.fillStyle = '#2d232c'; ctx.fillRect(x - 20, y - 50, 40, 50);
+    ctx.fillStyle = '#4a3a35'; ctx.fillRect(x - 24, y - 54, 48, 8);
+    ctx.strokeStyle = '#f5d68e'; ctx.lineWidth = 2; ctx.strokeRect(x - 20, y - 50, 40, 50);
+    // Interior luminoso
+    ctx.fillStyle = isFinal ? '#fde68a' : '#7c3aed';
+    ctx.fillRect(x - 14, y - 42, 28, 42);
+    ctx.fillStyle = isFinal ? '#fffbeb' : '#f4b8c8';
+    ctx.globalAlpha = 0.65 + Math.sin(game.time * 8) * 0.25;
+    ctx.fillRect(x - 9, y - 36, 18, 36);
+    ctx.globalAlpha = 1;
+    // Braseros laterales animados
+    if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
+      ctx.drawImage(bSheet, bFrame * BRAZIER_CW, 0, BRAZIER_CW, BRAZIER_CH, Math.round(x - 36), Math.round(y - 28), 22, 25);
+      ctx.drawImage(bSheet, bFrame * BRAZIER_CW, 0, BRAZIER_CW, BRAZIER_CH, Math.round(x + 14), Math.round(y - 28), 22, 25);
     }
-    nodes.forEach((nd) => {
-      const ny = Math.round(nd.y - nd.z);
-      const bob = Math.sin(game.time * 5 + nd.x) * 2;
-      ctx.save();
-      ctx.fillStyle = '#1f1b24'; ctx.fillRect(nd.x - 10, ny - 6, 20, 7);
-      ctx.strokeStyle = nd.lit ? '#7dd3fc' : '#64748b'; ctx.strokeRect(nd.x - 10, ny - 6, 20, 7);
-      if (nd.lit) {
-        const g = ctx.createRadialGradient(nd.x, ny - 16, 2, nd.x, ny - 16, 24);
-        g.addColorStop(0, 'rgba(56,189,248,0.68)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.fillRect(nd.x - 24, ny - 40, 48, 48);
-      }
-      ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = nd.lit ? '#e0f2fe' : '#94a3b8';
-      ctx.fillText(nd.lit ? '◆' : '◇', nd.x, ny - 12 + bob);
-      ctx.restore();
-    });
+    const bob = Math.sin(game.time * 6) * 2;
+    ctx.font = 'bold 8px "Silkscreen", monospace'; ctx.textAlign = 'center';
+    const lbl = isFinal ? 'FINAL →' : 'SIGUIENTE →';
+    ctx.fillStyle = '#171313'; ctx.fillText(lbl, x + 1, y - 60 + bob);
+    ctx.fillStyle = '#fde047'; ctx.fillText(lbl, x, y - 61 + bob);
+    ctx.restore();
   }
 
   function drawNpc(ctx, n) {
@@ -2011,10 +2198,17 @@
 
     drawBackground(ctx);
 
-    if (game.mode === 'combat' || game.mode === 'gameover') {
-      drawPlatforms(ctx);
-      drawPuzzle(ctx);
-    }
+    if (game.mode === 'combat' && game.exitDoor.active) drawExitDoor(ctx);
+
+    game.hazards.forEach((hz) => {
+      const pct = Math.max(0, Math.min(1, 1 - hz.timer / hz.maxTimer));
+      ctx.save();
+      ctx.strokeStyle = `rgba(239,68,68,${0.55 + pct * 0.45})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(hz.x, hz.y, hz.r, hz.r * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(239,68,68,${0.12 + pct * 0.34})`;
+      ctx.beginPath(); ctx.ellipse(hz.x, hz.y, hz.r * pct, hz.r * 0.48 * pct, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
 
     game.shockwaves.forEach((sw) => {
       const a = Math.max(0, 1 - sw.r / sw.maxR);
@@ -2102,8 +2296,18 @@
       ctx.drawImage(im, fi * fx.cw, 0, fx.cw, fx.ch, -Math.round(dw / 2), -Math.round(dh * 0.68), dw, dh); ctx.restore();
     });
 
-    ctx.fillStyle = game.phaseIdx === 0 ? 'rgba(255,245,195,0.42)' : 'rgba(255,155,80,0.42)';
-    game.embers.forEach((em) => ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size, em.size));
+    if (game.theme === 'kawaii') {
+      ctx.fillStyle = 'rgba(249, 168, 212, 0.14)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      game.embers.forEach((em, idx) => {
+        ctx.fillStyle = idx % 3 === 0 ? '#f9a8d4' : (idx % 3 === 1 ? '#fde68a' : '#ddd6fe');
+        ctx.fillText(idx % 3 === 0 ? '♡' : (idx % 3 === 1 ? '✦' : '✿'), Math.round(em.x), Math.round(em.y));
+      });
+    } else {
+      ctx.fillStyle = game.phaseIdx === 0 ? 'rgba(255,245,195,0.42)' : 'rgba(255,155,80,0.42)';
+      game.embers.forEach((em) => ctx.fillRect(Math.round(em.x), Math.round(em.y), em.size, em.size));
+    }
 
     game.floatTexts.forEach((ft) => {
       ctx.save(); ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
@@ -2197,7 +2401,7 @@
       if (startImg) startImg.src = '/static/img/game/ui/btn_continuar.webp';
     } else {
       if (title) title.textContent = 'ÁNIMA ERRANTE';
-      if (sub) sub.textContent = 'Posee héroes · Libera jaulas · Bestiario · Dragón Carmesí';
+      if (sub) sub.textContent = 'Los reinos colisionaron · Detén al Dragón · Descubre la verdad';
       if (startImg) startImg.src = '/static/img/game/ui/btn_combate.webp';
     }
   }
@@ -2207,6 +2411,7 @@
     game.canvas = document.getElementById('miniGameCanvas'); game.ctx = game.canvas?.getContext('2d');
     if (game.canvas) { game.canvas.width = W; game.canvas.height = H; }
     modal.classList.remove('hidden'); game.running = true; game.lastTs = 0; game.mode = 'title';
+    applyTheme(game.theme, false);
     seedEmbers(); loadV4Data(); initSquad(); updateHeroVisuals(); updateOverlays(); updateHud();
     if (game.rafId) cancelAnimationFrame(game.rafId); game.rafId = requestAnimationFrame(loop);
   }
@@ -2391,6 +2596,6 @@
     open, openWithGrimoire, skipGrimoire, close, startMatch, enterHub, startStage,
     openHeroSelect, closeHeroSelect, selectHero, randomHero,
     switchAlly: () => switchToNextAlly(false),
-    closeDialogue, toggleAudio, togglePause,
+    closeDialogue, toggleAudio, togglePause, setTheme,
   };
 })();
